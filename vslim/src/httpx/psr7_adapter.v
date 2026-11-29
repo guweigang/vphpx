@@ -236,7 +236,8 @@ fn adapter_read_uri_part(request vphp.PhpValue, getter string, property string, 
 	}
 	if uri.is_valid() && uri.is_object() {
 		if uri.method_exists(getter) {
-			uri_obj := uri.as_object() or { return default_value }
+			mut uri_obj := uri.as_object() or { return default_value }
+			defer { uri_obj.release() }
 			mut value := uri_obj.call_method_by_value(getter)
 			defer {
 				value.release()

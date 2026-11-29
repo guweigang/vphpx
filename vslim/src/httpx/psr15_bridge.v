@@ -3,7 +3,8 @@ module httpx
 import vphp
 
 pub fn route_params_from_payload(payload vphp.PhpValue) map[string]string {
-	object := payload.as_object() or { return map[string]string{} }
+	mut object := payload.as_object() or { return map[string]string{} }
+	defer { object.release() }
 	if object.is_instance_of('VSlim\\VHttpd\\Request') || object.is_instance_of('VSlimRequest') {
 		if req := object.to_v_object[VSlimRequest]() {
 			return req.route_params()

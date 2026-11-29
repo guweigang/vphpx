@@ -65,7 +65,8 @@ pub fn psr7_worker_response(response &httpx.VSlimPsr7Response, head bool) !vphp.
 }
 
 pub fn suppress_worker_stream_body(response vphp.PhpValue, head bool) vphp.PhpValue {
-	object := response.as_object() or { return response }
+	mut object := response.as_object() or { return response }
+	defer { object.release() }
 	mut status := object.prop_value('status')
 	defer {
 		status.release()

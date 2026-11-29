@@ -11,7 +11,8 @@ pub fn is_worker_stream_response(value vphp.PhpValue) bool {
 }
 
 pub fn propagate_request_trace_headers_to_value(req &httpx.VSlimRequest, value vphp.PhpValue) {
-	if obj := value.as_object() {
+	if mut obj := value.as_object() {
+		defer { obj.release() }
 		propagate_request_trace_headers_to_object(req, obj)
 	}
 }

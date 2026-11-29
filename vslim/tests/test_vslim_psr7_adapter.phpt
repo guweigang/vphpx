@@ -76,6 +76,19 @@ if ($converted['host'] !== 'example.com' || $converted['path'] !== '/ref'
     throw new RuntimeException('The request adapter lost a referenced URI, headers, or body bytes');
 }
 
+$uriRefs = [];
+for ($i = 0; $i < 100; $i++) {
+    $uri = new TestUri('https', 'example.com', null, '/leak-check', '');
+    $uriRefs[] = WeakReference::create($uri);
+    $request = new TestServerRequest('GET', $uri, [], [], [], [], [], new TestBody(''));
+    $converted = VSlim\Psr7Adapter::toWorkerEnvelope($request);
+    if ($converted['path'] !== '/leak-check') throw new RuntimeException('Unexpected foreign URI');
+    unset($uri, $request, $converted);
+}
+gc_collect_cycles();
+foreach ($uriRefs as $ref) if ($ref->get() !== null) throw new RuntimeException('Adapter retained a foreign URI');
+echo "foreign-uri-released\n";
+
 $psr = (new VSlim\Psr7\Response())
     ->withStatus(200)
     ->withHeader('content-type', 'application/json; charset=utf-8')
@@ -87,4 +100,5 @@ echo $res->status . '|' . $res->body . '|' . $res->contentType . PHP_EOL;
 GET|/users/55?trace_id=psr-bridge|https|demo.local|443|2
 psr-bridge|cookie-55|psr-user|from-psr7
 GET|/users/55?trace_id=psr-bridge|from-psr7|cookie-55|psr-bridge
+foreign-uri-released
 200|{"user":"55","trace":"psr-bridge"}|application/json; charset=utf-8

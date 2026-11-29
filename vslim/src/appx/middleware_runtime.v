@@ -24,17 +24,24 @@ fn app_error_callback(app_ptr voidptr, ctx middlewarex.PipelineRequestContext, m
 fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.MiddlewareChain, handler vphp.PhpValue, payload vphp.PhpValue) !vphp.PhpValue {
 	mut app := unsafe { &VSlimApp(app_ptr) }
 	mut target, explicit_method := app.resolve_middleware_target(handler) or {
-		loggerx.cli_debug_log('middleware.target.resolve.error msg=${err.msg()} handler_valid=${handler.is_valid()} handler_kind=${handler.kind_name()}')
+		if loggerx.cli_debug_active() {
+			loggerx.cli_debug_log('middleware.target.resolve.error msg=${err.msg()} handler_valid=${handler.is_valid()} handler_kind=${handler.kind_name()}')
+		}
 		return err
 	}
 	defer {
 		target.release()
 	}
 	app.bind_route_target_if_supported(target)
-	method := httpx.psr15_middleware_target_method(target, explicit_method)
 	if middlewarex.is_phase_middleware_target(target, explicit_method) {
-		mut psr_payload := httpx.normalize_psr15_server_request(payload,
-			chain.request_ctx.route_params)
+		// dispatch() already normalized native requests and applied route parameters.
+		// Preserve the old normalization for foreign PSR-7 implementations.
+		mut psr_payload := if payload.is_instance_of('VSlim\\Psr7\\ServerRequest')
+			|| payload.is_instance_of('VSlimPsr7') {
+			payload.as_object() or { vphp.PhpObject.invalid() }
+		} else {
+			httpx.normalize_psr15_server_request(payload, chain.request_ctx.route_params)
+		}
 		defer {
 			psr_payload.release()
 		}
@@ -45,7 +52,7 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 		defer {
 			next_handler.release()
 		}
-		mut result := middlewarex.dispatch_phase_process(target, psr_payload, next_handler)!
+		mut result := middlewarex.dispatch_phase_process_validated(target, psr_payload, next_handler)!
 		defer {
 			result.release()
 		}
@@ -55,7 +62,10 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 		normalized := httpx.VSlimPsr7Response.from_value(result)
 		return httpx.vslim_response_to_value(normalized.to_vslim_response())
 	}
-	loggerx.cli_debug_log('middleware.target.invalid method=${method} target_valid=${target.is_valid()} target_kind=${target.kind_name()} target_class=${target.class_name()}')
+	if loggerx.cli_debug_active() {
+		method := httpx.psr15_middleware_target_method(target, explicit_method)
+		loggerx.cli_debug_log('middleware.target.invalid method=${method} target_valid=${target.is_valid()} target_kind=${target.kind_name()} target_class=${target.class_name()}')
+	}
 	return error('Middleware must implement Psr\\Http\\Server\\MiddlewareInterface')
 }
 
@@ -88,7 +98,7 @@ fn (app &VSlimApp) dispatch_middleware_chain_with_context(ctx middlewarex.Pipeli
 	response := chain.dispatch(ctx.payload_ref) or {
 		msg := if err.msg() == '' { 'Route handler is not callable' } else { err.msg() }
 		error_payload := if chain.forwarded_request.is_valid() {
-			chain.forwarded_request.to_value()
+			chain.forwarded_request.to_borrowed().to_value()
 		} else {
 			ctx.payload_ref
 		}
@@ -96,9 +106,11 @@ fn (app &VSlimApp) dispatch_middleware_chain_with_context(ctx middlewarex.Pipeli
 		return middlewarex.PipelineDispatchResult.from(app.handler_not_callable_response_value(error_ctx, msg),
 			error_payload)
 	}
-	loggerx.cli_debug_log('middleware.chain.raw type=${response.type_name()} class=${response.class_name()} valid=${response.is_valid()} null=${response.is_null()} undef=${response.is_undef()}')
+	if loggerx.cli_debug_active() {
+		loggerx.cli_debug_log('middleware.chain.raw type=${response.type_name()} class=${response.class_name()} valid=${response.is_valid()} null=${response.is_null()} undef=${response.is_undef()}')
+	}
 	if chain.forwarded_request.is_valid() {
-		return middlewarex.PipelineDispatchResult.from(response, chain.forwarded_request.to_value())
+		return middlewarex.PipelineDispatchResult.from(response, chain.forwarded_request.to_borrowed().to_value())
 	}
 	return middlewarex.PipelineDispatchResult.from(response, ctx.payload_ref)
 }
@@ -112,11 +124,15 @@ fn (app &VSlimApp) dispatch_after_phase_middleware_psr(ctx middlewarex.PipelineR
 }
 
 fn (app &VSlimApp) apply_after_middlewares(ctx middlewarex.PipelineRequestContext, initial httpx.VSlimResponse) httpx.VSlimResponse {
-	loggerx.cli_debug_log('after.input vslim status=${initial.status} body_len=${initial.body.len}')
+	if loggerx.cli_debug_active() {
+		loggerx.cli_debug_log('after.input vslim status=${initial.status} body_len=${initial.body.len}')
+	}
 	initial_psr := initial.to_psr7_response()
 	psr := app.apply_after_middlewares_psr(ctx, initial_psr)
 	res := psr.to_vslim_response()
-	loggerx.cli_debug_log('after.vslim final status=${res.status} body_len=${res.body.len}')
+	if loggerx.cli_debug_active() {
+		loggerx.cli_debug_log('after.vslim final status=${res.status} body_len=${res.body.len}')
+	}
 	return res
 }
 

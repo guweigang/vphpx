@@ -29,11 +29,14 @@ pub fn (chain &MiddlewareChain) build_psr15_next_handler_object(dispatcher Psr15
 pub fn (mut chain MiddlewareChain) dispatch(payload vphp.PhpValue) !vphp.PhpValue {
 	chain.forwarded_request.release()
 	chain.forwarded_request = httpx.normalize_psr15_server_request(payload, chain.request_ctx.route_params)
-	return chain.dispatch_current(payload)
+	mut normalized := chain.forwarded_request.to_value()
+	defer { normalized.release() }
+	return chain.dispatch_current(normalized)
 }
 
 pub fn (mut chain MiddlewareChain) dispatch_pre_normalized(payload vphp.PhpValue) !vphp.PhpValue {
-	if normalized := payload.as_object() {
+	if mut normalized := payload.as_object() {
+		defer { normalized.release() }
 		chain.forwarded_request.release()
 		chain.forwarded_request = normalized.owned()
 	}

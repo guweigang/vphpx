@@ -90,7 +90,8 @@ pub fn VSlimResponse.from_route_result(result vphp.PhpValue) (VSlimResponse, boo
 	if !result.is_valid() || result.is_null() || result.is_undef() {
 		return VSlimResponse.text(200, ''), true
 	}
-	if object := result.as_object() {
+	if mut object := result.as_object() {
+		defer { object.release() }
 		if object.is_instance_of('VSlim\\Psr7\\Response') || object.is_instance_of('VSlimPsr7') {
 			if psr := object.to_v_object[VSlimPsr7Response]() {
 				return psr.to_vslim_response(), true
@@ -164,7 +165,8 @@ pub fn VSlimPsr7Response.from_route_result(result vphp.PhpValue, options Psr7Res
 	if !result.is_valid() || result.is_null() || result.is_undef() {
 		return VSlimPsr7Response.text(200, ''), true
 	}
-	if object := result.as_object() {
+	if mut object := result.as_object() {
+		defer { object.release() }
 		if object.is_instance_of('VSlim\\Psr7\\Response')
 			|| object.is_instance_of('VSlimPsr7Response')
 			|| object.is_instance_of('Psr\\Http\\Message\\ResponseInterface') {
@@ -236,7 +238,8 @@ pub fn VSlimResponse.body_from_route_result(result vphp.PhpValue) (string, bool)
 	if !result.is_valid() || result.is_null() || result.is_undef() {
 		return '', true
 	}
-	if object := result.as_object() {
+	if mut object := result.as_object() {
+		defer { object.release() }
 		if object.is_instance_of('Psr\\Http\\Message\\ResponseInterface') {
 			psr := VSlimPsr7Response.from_value(result)
 			return psr.body_or_empty().stream_string(), true

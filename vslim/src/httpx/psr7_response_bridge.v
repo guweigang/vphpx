@@ -40,7 +40,8 @@ pub fn (res &VSlimPsr7Response) without_body_projection() VSlimResponse {
 // PSR-7 streams can be consumed incrementally by the worker.
 pub fn (res &VSlimPsr7Response) worker_body_stream() ?vphp.PhpValue {
 	body := res.response_body_object() or { return none }
-	object := body.as_object() or { return none }
+	mut object := body.as_object() or { return none }
+	defer { object.release() }
 	if object.class_name() in ['VSlim\\Psr7\\Stream', 'VSlimPsr7Stream'] {
 		stream := object.to_v_object[VSlimPsr7Stream]() or { return none }
 		if !stream.native_backed || stream.is_detached() {
@@ -82,7 +83,8 @@ pub fn VSlimPsr7Response.from_value(result vphp.PhpValue, options Psr7ResponseIm
 	if !result.is_valid() || result.is_null() || result.is_undef() {
 		return VSlimPsr7Response.text(200, '')
 	}
-	if object := result.as_object() {
+	if mut object := result.as_object() {
+		defer { object.release() }
 		if object.is_instance_of('VSlim\\Psr7\\Response')
 			|| object.is_instance_of('VSlimPsr7Response') {
 			if resp := object.to_v_object[VSlimPsr7Response]() {

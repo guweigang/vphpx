@@ -152,9 +152,8 @@ pub fn (handler &VSlimPsr15NextHandler) handle(request httpx.PsrServerRequest) &
 		if res == nil {
 			return httpx.VSlimPsr7Response.text(500, 'Middleware next handler returned null')
 		}
-		return res.clone_with(res.get_protocol_version(), httpx.clone_header_values(res.headers),
-			httpx.clone_header_names(res.header_names), res.body_ref, res.get_status_code(),
-			res.get_reason_phrase())
+		// dispatch_next returns a fresh response owned by this handler call.
+		return res
 	}
 }
 
@@ -167,9 +166,8 @@ pub fn (handler &VSlimPsr15ContinueHandler) handle(request httpx.PsrServerReques
 		if res == nil {
 			return httpx.VSlimPsr7Response.text(500, 'Middleware continue handler returned null')
 		}
-		return res.clone_with(res.get_protocol_version(), httpx.clone_header_values(res.headers),
-			httpx.clone_header_names(res.header_names), res.body_ref, res.get_status_code(),
-			res.get_reason_phrase())
+		// dispatch_next returns a fresh response owned by this handler call.
+		return res
 	}
 }
 

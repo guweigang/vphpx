@@ -133,7 +133,8 @@ fn import_psr7_body(message vphp.PhpObject) (&VSlimPsr7Stream, vphp.PhpValue) {
 
 pub fn (mut r VSlimPsr7ServerRequest) dispatch_body_is_seekable() bool {
 	if body := psr7_body_object(r, r.body_pending) {
-		object := body.as_object() or { return false }
+		mut object := body.as_object() or { return false }
+		defer { object.release() }
 		return object.with_method_result[vphp.PhpBool, bool]('isSeekable', fn (answer vphp.PhpBool) bool {
 			return answer.value()
 		}) or { false }
@@ -145,7 +146,8 @@ pub fn (mut r VSlimPsr7ServerRequest) dispatch_body_is_seekable() bool {
 // non-seekable body so later PHP middleware can still read the same bytes.
 pub fn (mut r VSlimPsr7ServerRequest) inspect_dispatch_body() string {
 	body := r.get_body()
-	object := body.as_object() or { return '' }
+	mut object := body.as_object() or { return '' }
+	defer { object.release() }
 	if r.dispatch_body_is_seekable() {
 		position := object.with_method_result[vphp.PhpInt, i64]('tell', fn (result vphp.PhpInt) i64 {
 			return result.value()
