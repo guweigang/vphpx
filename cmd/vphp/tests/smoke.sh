@@ -2787,6 +2787,15 @@ check_versioned_contract_fixture() (
     "$repo/bin/vphp" stub
     "$contract_php" -n -l "$stub"
     "$contract_php" -n -d extension="$extension" "$fixture/verify.php"
+    # An fcall observer also observes internal property hooks. Verify their
+    # caches with OPcache/JIT enabled when the host PHP provides OPcache.
+    if [ "$1" = 'property-versions' ] && "$contract_php" -r 'exit(extension_loaded("Zend OPcache") && ini_get("opcache.jit") !== false ? 0 : 1);'; then
+        "$contract_php" -d opcache.enable_cli=1 -d opcache.jit_buffer_size=32M \
+            -d opcache.jit=1255 -d extension="$extension" "$fixture/verify.php"
+        if [ -n "$vhttpd_root" ]; then
+            "$contract_php" "$fixture/verify-http.php" "$extension"
+        fi
+    fi
     "$contract_php" -n "$fixture/verify.php" "$stub"
     if [ "$1" = 'property-versions' ] && "$contract_php" -n -r 'exit(extension_loaded("Zend OPcache") ? 0 : 1);'; then
         "$contract_php" -n -d opcache.enable_cli=1 -d opcache.file_update_protection=0 \
