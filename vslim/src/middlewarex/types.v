@@ -132,8 +132,7 @@ pub fn (mut state Psr15NextHandlerState) dispatch_next(request vphp.PhpObject) &
 				httpx.VSlimPsr7Response.text(500, 'Middleware fixed response is not available')
 			} else {
 				res := state.fixed_response_ref
-				res.clone_with(res.get_protocol_version(), httpx.clone_header_values(res.headers),
-					httpx.clone_header_names(res.header_names), res.body_ref,
+				res.clone_with(res.get_protocol_version(), res.headers, res.header_names, res.body_ref,
 					res.get_status_code(), res.get_reason_phrase())
 			}
 		}

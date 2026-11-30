@@ -27,25 +27,30 @@ pub fn (chain &MiddlewareChain) build_psr15_next_handler_object(dispatcher Psr15
 }
 
 pub fn (mut chain MiddlewareChain) dispatch(payload vphp.PhpValue) !vphp.PhpValue {
-	chain.forwarded_request.release()
-	chain.forwarded_request = httpx.normalize_psr15_server_request(payload, chain.request_ctx.route_params)
-	mut normalized := chain.forwarded_request.to_value()
-	defer { normalized.release() }
-	return chain.dispatch_current(normalized)
+	mut request := httpx.normalize_psr15_server_request(payload, chain.request_ctx.route_params)
+	defer { request.release() }
+	return chain.dispatch_normalized_request(request)
 }
 
 pub fn (mut chain MiddlewareChain) dispatch_pre_normalized(payload vphp.PhpValue) !vphp.PhpValue {
 	if mut normalized := payload.as_object() {
 		defer { normalized.release() }
-		chain.forwarded_request.release()
-		chain.forwarded_request = normalized.owned()
+		return chain.dispatch_normalized_request(normalized)
 	}
 	return chain.dispatch_current(payload)
 }
 
+fn (mut chain MiddlewareChain) dispatch_normalized_request(request vphp.PhpObject) !vphp.PhpValue {
+	chain.forwarded_request.release()
+	chain.forwarded_request = request.owned()
+	// The caller holds this request across dispatch. A nested handle() can
+	// replace forwarded_request without invalidating the current argument.
+	return chain.dispatch_current(request.to_borrowed().to_value())
+}
+
 fn (mut chain MiddlewareChain) dispatch_current(payload vphp.PhpValue) !vphp.PhpValue {
-	effective_ctx := chain.request_ctx.with_payload_value(payload)
 	if chain.index >= chain.middlewares.len {
+		effective_ctx := chain.request_ctx.with_payload_value(payload)
 		return chain.on_terminal(chain.app_ctx, effective_ctx, chain.plan)!
 	}
 	mw := chain.middlewares[chain.index]
@@ -53,7 +58,9 @@ fn (mut chain MiddlewareChain) dispatch_current(payload vphp.PhpValue) !vphp.Php
 	if !mw.is_valid() || mw.is_null() || mw.is_undef() {
 		return error('Middleware is not valid')
 	}
-	response := chain.on_execute(chain.app_ctx, chain, mw, payload)!
+	// Keep the argument alive through the dispatch scope, including when
+	// downstream code replaces the chain's forwarded request.
+	response := chain.on_execute(chain.app_ctx, chain, mw, payload.to_request_scoped())!
 	if !response.is_valid() || response.is_null() || response.is_undef() {
 		return error('Middleware must return a response')
 	}

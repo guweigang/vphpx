@@ -165,6 +165,14 @@ pub fn VSlimResponse.from_route_result(result vphp.PhpValue) (VSlimResponse, boo
 }
 
 pub fn VSlimPsr7Response.from_route_result(result vphp.PhpValue, options Psr7ResponseImportOptions) (&VSlimPsr7Response, bool) {
+	value := result.to_zval()
+	if resp := value.to_exact_object[VSlimPsr7Response]() {
+		return resp.clone_with(resp.protocol_version, resp.headers, resp.header_names,
+			resp.body_ref, resp.status, resp.reason_phrase), true
+	}
+	if resp := value.to_exact_object[VSlimResponse]() {
+		return resp.to_psr7_response(), true
+	}
 	if !result.is_valid() || result.is_null() || result.is_undef() {
 		return VSlimPsr7Response.text(200, ''), true
 	}
@@ -178,12 +186,7 @@ pub fn VSlimPsr7Response.from_route_result(result vphp.PhpValue, options Psr7Res
 		if object.is_instance_of('VSlim\\VHttpd\\Response')
 			|| object.is_instance_of('VSlimResponse') {
 			if resp := object.to_v_object[VSlimResponse]() {
-				return (VSlimResponse{
-					status:       resp.status
-					body:         resp.body
-					content_type: resp.content_type
-					headers:      resp.headers()
-				}).to_psr7_response(), true
+				return resp.to_psr7_response(), true
 			}
 			if resp := response_from_object_props(object) {
 				return resp.to_psr7_response(), true

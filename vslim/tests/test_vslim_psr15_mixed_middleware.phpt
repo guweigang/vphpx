@@ -132,6 +132,27 @@ namespace {
     echo get_class($response), PHP_EOL;
     echo $response->getStatusCode(), PHP_EOL;
     echo (string) $response->getBody(), PHP_EOL;
+
+    $app->middleware(new class implements MiddlewareInterface {
+        public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+        {
+            return $handler->handle($request)->withHeader('X-Source', 'middleware');
+        }
+    });
+    $facades = [
+        'native' => new VSlim\VHttpd\Response(207, 'from-native', 'application/example'),
+        'subclass' => new class(207, 'from-subclass', 'application/example') extends VSlim\VHttpd\Response {},
+    ];
+    foreach ($facades as $kind => $source) {
+        $source->setHeader('X-Source', $kind);
+        $app->get('/response/' . $kind . '/:id', static fn () => $source);
+        $response = $app->dispatch('GET', '/response/' . $kind . '/42');
+        if ($response->status !== 207 || $response->body !== 'from-' . $kind
+            || $response->header('content-type') !== 'application/example'
+            || $response->header('x-source') !== 'middleware' || $source->header('x-source') !== $kind) {
+            throw new RuntimeException('Response import changed the payload or source headers');
+        }
+    }
 }
 ?>
 --EXPECT--

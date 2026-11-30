@@ -32,7 +32,8 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 	defer {
 		target.release()
 	}
-	if target.class_name() == 'VSlim\\Middleware\\AttributeHeader' {
+	target_object := target.require_object() or { vphp.PhpObject.invalid() }
+	if target_object.class_name() == 'VSlim\\Middleware\\AttributeHeader' {
 		mut native_object := target.as_object() or { return error('Middleware is not valid') }
 		defer { native_object.release() }
 		if native := native_object.to_v_object[middlewarex.NativeAttributeHeader]() {
@@ -72,15 +73,18 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 			}
 		}
 	}
-	app.bind_route_target_if_supported(target)
-	if middlewarex.is_phase_middleware_target(target, explicit_method) {
+	is_psr_middleware := target_object.is_instance_of('Psr\\Http\\Server\\MiddlewareInterface')
+	if !is_psr_middleware {
+		app.bind_route_target_if_supported(target)
+	}
+	if middlewarex.accepts_process_method(explicit_method)
+		&& (is_psr_middleware || target_object.method_exists('process')) {
 		// dispatch() already normalized native requests and applied route parameters.
 		// Preserve the old normalization for foreign PSR-7 implementations.
-		mut psr_payload := if payload.is_instance_of('VSlim\\Psr7\\ServerRequest')
-			|| payload.is_instance_of('VSlimPsr7') {
-			payload.as_object() or { vphp.PhpObject.invalid() }
-		} else {
-			httpx.normalize_psr15_server_request(payload, chain.request_ctx.route_params)
+		mut psr_payload := payload.require_object() or { vphp.PhpObject.invalid() }
+		if !psr_payload.is_instance_of('VSlim\\Psr7\\ServerRequest')
+			&& !psr_payload.is_instance_of('VSlimPsr7') {
+			psr_payload = httpx.normalize_psr15_server_request(payload, chain.request_ctx.route_params)
 		}
 		defer {
 			psr_payload.release()
@@ -92,12 +96,16 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 		defer {
 			next_handler.release()
 		}
-		mut result := middlewarex.dispatch_phase_process_validated(target, psr_payload, next_handler)!
+		mut result := middlewarex.dispatch_phase_process_validated(target_object, psr_payload,
+			next_handler)
+		if response := result.require_object() {
+			if response.is_instance_of('Psr\\Http\\Message\\ResponseInterface') {
+				// The callback result is already rooted through the dispatch scope.
+				return result
+			}
+		}
 		defer {
 			result.release()
-		}
-		if result.is_instance_of('Psr\\Http\\Message\\ResponseInterface') {
-			return result.owned()
 		}
 		normalized := httpx.VSlimPsr7Response.from_value(result)
 		return httpx.vslim_response_to_value(normalized.to_vslim_response())

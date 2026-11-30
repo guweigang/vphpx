@@ -89,7 +89,7 @@ pub fn VSlimPsr7Response.from_value(result vphp.PhpValue, options Psr7ResponseIm
 			|| object.is_instance_of('VSlimPsr7Response') {
 			if resp := object.to_v_object[VSlimPsr7Response]() {
 				return resp.clone_with(resp.get_protocol_version(),
-					clone_header_values(resp.headers), clone_header_names(resp.header_names),
+					resp.headers, resp.header_names,
 					resp.body_ref, resp.get_status_code(), resp.get_reason_phrase())
 			}
 		}
@@ -146,8 +146,8 @@ pub fn VSlimPsr7Response.from_value(result vphp.PhpValue, options Psr7ResponseIm
 
 pub fn (res &VSlimPsr7Response) build_psr7_response_value() vphp.PhpValue {
 	unsafe {
-		bound := res.clone_with(res.get_protocol_version(), clone_header_values(res.headers),
-			clone_header_names(res.header_names), res.body_ref, res.get_status_code(),
+		bound := res.clone_with(res.get_protocol_version(), res.headers,
+			res.header_names, res.body_ref, res.get_status_code(),
 			res.get_reason_phrase())
 		return vphp.bind_owned_object_value[VSlimPsr7Response](bound)
 	}

@@ -11,7 +11,8 @@ fn psr7_default_value_or_null(default_value ?vphp.PhpValue) vphp.PhpValue {
 
 pub fn clone_assoc_payload_ref(value vphp.PhpArray) vphp.PhpArray {
 	if !value.is_valid() {
-		return empty_persistent_array()
+		// The PSR-7 accessor supplies the empty array on demand.
+		return vphp.PhpArray{}
 	}
 	return value.retain()
 }
@@ -24,7 +25,10 @@ pub fn clone_assoc_payload_value(value vphp.PhpValue) vphp.PhpValue {
 }
 
 pub fn clone_parsed_body_ref(value vphp.PhpValue) vphp.PhpValue {
-	if !value.is_valid() || value.is_undef() || value.is_null() {
+	if !value.is_valid() {
+		return vphp.PhpValue{}
+	}
+	if value.is_undef() || value.is_null() {
 		return persistent_null_value()
 	}
 	return value.retain()

@@ -415,22 +415,15 @@ pub fn (r &VSlimPsr7ServerRequest) with_attribute(name vphp.PhpValue, value vphp
 	attrs := current.try_detached_scalar_assoc(key, value) or {
 		persistent_value_assoc_with_value(current, key, value)
 	}
-	return r.clone_with_owned_attrs(r.method, r.request_target, r.protocol_version,
-		r.headers, r.header_names,
-		r.body_reference(), r.uri_or_default(), r.server_params_ref,
-		r.cookie_params_ref, r.query_params_ref, r.uploaded_files_ref, r.parsed_body_ref,
-		attrs, true)
+	return r.clone_with_attributes(r.request_target, attrs)
 }
 
 @[vphp.PhpReturnType(php_type: 'Psr\\Http\\Message\\ServerRequestInterface')]
 @[vphp.PhpExportMethod(name: 'withoutAttribute')]
 pub fn (r &VSlimPsr7ServerRequest) without_attribute(name vphp.PhpValue) &VSlimPsr7ServerRequest {
 	key := name.to_string()
-	return r.clone_with_owned_attrs(r.method, r.request_target, r.protocol_version,
-		r.headers, r.header_names,
-		r.body_reference(), r.uri_or_default(), r.server_params_ref,
-		r.cookie_params_ref, r.query_params_ref, r.uploaded_files_ref, r.parsed_body_ref,
-		persistent_value_assoc_without_key(r.attributes_payload(), key), true)
+	attrs := persistent_value_assoc_without_key(r.attributes_payload(), key)
+	return r.clone_with_attributes(r.request_target, attrs)
 }
 
 @[vphp.PhpExportMethod(name: '')]

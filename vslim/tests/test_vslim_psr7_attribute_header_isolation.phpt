@@ -1,5 +1,5 @@
 --TEST--
-VSlim request attribute copies keep headers and URI isolated across subsequent mutations
+VSlim PSR-7 request and response copies keep metadata isolated
 --SKIPIF--
 <?php if (!extension_loaded('vslim')) print 'skip'; ?>
 --FILE--
@@ -26,6 +26,19 @@ unset($base, $copy, $uri);
 gc_collect_cycles();
 if ($without->getHeaderLine('x-trace') !== 'one' || $without->withHeader('x-trace', 'later')->getHeaderLine('x-trace') !== 'later') {
     throw new RuntimeException('shared headers lost after source request destruction');
+}
+
+$stream = new VSlim\Psr7\Stream('shared');
+$response = (new VSlim\Psr7\Response())->withBody($stream)->withHeader('X-Test', ['first', 'second']);
+$replacement = $response->withHeader('x-test', 'new');
+$added = $response->withAddedHeader('x-TEST', 'third');
+$removed = $added->withoutHeader('X-TEST');
+if ($response->getHeaders() !== ['X-Test' => ['first', 'second']]
+    || $replacement->getHeaders() !== ['x-test' => ['new']]
+    || $added->getHeaders() !== ['X-Test' => ['first', 'second', 'third']]
+    || $removed->hasHeader('X-Test')
+    || $removed->getBody() !== $stream) {
+    throw new RuntimeException('response headers or shared stream changed across copies');
 }
 echo "isolated\n";
 ?>

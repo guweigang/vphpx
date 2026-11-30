@@ -46,6 +46,9 @@ pub fn object_from_owned_value(mut value vphp.PhpValue) vphp.PhpObject {
 }
 
 pub fn normalize_psr15_server_request_object(request vphp.PhpObject, route_params map[string]string) vphp.PhpObject {
+	if internal := request.to_zval().to_exact_object[VSlimPsr7ServerRequest]() {
+		return normalize_native_psr15_request(internal, route_params)
+	}
 	if request.class_name() == 'VSlim\\VHttpd\\Request' {
 		if req := request.to_v_object[VSlimRequest]() {
 			mut value := VSlimPsr7ServerRequest.from_vslim_request_value(req, route_params)
@@ -55,19 +58,7 @@ pub fn normalize_psr15_server_request_object(request vphp.PhpObject, route_param
 	if (request.is_instance_of('VSlim\\Psr7\\ServerRequest') || request.is_instance_of('VSlimPsr7'))
 		&& request.is_valid() {
 		if internal := request.to_v_object[VSlimPsr7ServerRequest]() {
-			attrs := if route_params.len == 0
-				|| internal.attributes_payload().detached_contains_string_pairs(route_params) {
-				clone_assoc_payload_value(internal.attributes_payload())
-			} else {
-				persistent_value_assoc_with_strings(internal.attributes_payload(), route_params)
-			}
-			cloned := internal.clone_with_owned_attrs(internal.method, internal.get_request_target(),
-				internal.get_protocol_version(), internal.headers, internal.header_names,
-				internal.body_reference(), internal.uri_or_default(), internal.server_params_ref,
-				internal.cookie_params_ref, internal.query_params_ref, internal.uploaded_files_ref,
-				internal.parsed_body_ref, attrs, true)
-			mut value := vphp.bind_owned_object_value[VSlimPsr7ServerRequest](cloned)
-			return object_from_owned_value(mut value)
+			return normalize_native_psr15_request(internal, route_params)
 		}
 	}
 	if request.is_instance_of('VSlim\\VHttpd\\Request') || request.is_instance_of('VSlimRequest') {
@@ -187,6 +178,18 @@ pub fn normalize_psr15_server_request_object(request vphp.PhpObject, route_param
 		attributes_ref:     attributes_ref
 	}
 	mut value := vphp.bind_owned_object_value[VSlimPsr7ServerRequest](normalized)
+	return object_from_owned_value(mut value)
+}
+
+fn normalize_native_psr15_request(request &VSlimPsr7ServerRequest, route_params map[string]string) vphp.PhpObject {
+	current_attrs := request.attributes_payload()
+	attrs := if route_params.len == 0 || current_attrs.detached_contains_string_pairs(route_params) {
+		clone_assoc_payload_value(current_attrs)
+	} else {
+		persistent_value_assoc_with_strings(current_attrs, route_params)
+	}
+	cloned := request.clone_with_attributes(request.get_request_target(), attrs)
+	mut value := vphp.bind_owned_object_value[VSlimPsr7ServerRequest](cloned)
 	return object_from_owned_value(mut value)
 }
 

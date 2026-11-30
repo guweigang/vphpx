@@ -77,7 +77,7 @@ pub fn (r &VSlimPsr7Response) with_header(name vphp.PhpValue, value vphp.PhpValu
 	mut header_names := clone_header_names(r.header_names)
 	headers[key] = values
 	header_names[key] = original_name
-	return r.clone_with(r.protocol_version, headers, header_names,
+	return r.clone_with_owned_headers(r.protocol_version, headers, header_names,
 		r.body_ref, r.status, r.reason_phrase)
 }
 
@@ -101,7 +101,7 @@ pub fn (r &VSlimPsr7Response) with_added_header(name vphp.PhpValue, value vphp.P
 	if key !in header_names {
 		header_names[key] = original_name
 	}
-	return r.clone_with(r.protocol_version, headers, header_names,
+	return r.clone_with_owned_headers(r.protocol_version, headers, header_names,
 		r.body_ref, r.status, r.reason_phrase)
 }
 
@@ -113,7 +113,7 @@ pub fn (r &VSlimPsr7Response) without_header(name vphp.PhpValue) &VSlimPsr7Respo
 	key := normalize_header_name(value_subject(name).log_message())
 	headers.delete(key)
 	header_names.delete(key)
-	return r.clone_with(r.protocol_version, headers, header_names,
+	return r.clone_with_owned_headers(r.protocol_version, headers, header_names,
 		r.body_ref, r.status, r.reason_phrase)
 }
 

@@ -142,7 +142,7 @@ namespace {
 
     $app->middleware(TestPsr15AutoGlobalMiddleware::class);
     $api = $app->group('/api');
-    $api->middleware(['mw.group', 'process']);
+    $api->middleware(['mw.group', ' process ']);
     $api->middleware('mw.tail');
     $app->get('/api/items/:id', 'handler.psr');
 
@@ -155,6 +155,30 @@ namespace {
     echo get_class($response), PHP_EOL;
     echo $response->getStatusCode(), PHP_EOL;
     echo (string) $response->getBody(), PHP_EOL;
+
+    $app = new VSlim\App();
+    $middleware = new class {
+        public int $bindings = 0;
+
+        public function setApp(VSlim\App $app): void
+        {
+            ++$this->bindings;
+        }
+
+        public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+        {
+            if ($this->bindings !== 2) {
+                throw new RuntimeException('Method-based middleware lost its dispatch binding');
+            }
+            return new VSlim\Psr7\Response(204);
+        }
+    };
+    $app->middleware($middleware);
+    $app->get('/short-circuit', static fn () => throw new RuntimeException('Route should be skipped'));
+    $response = $app->dispatch('GET', '/short-circuit');
+    if ($response->status !== 204) {
+        throw new RuntimeException('Middleware with a process method did not short-circuit');
+    }
 }
 ?>
 --EXPECT--

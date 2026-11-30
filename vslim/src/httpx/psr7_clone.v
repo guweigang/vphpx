@@ -32,10 +32,21 @@ pub fn (r &VSlimPsr7ServerRequest) uri_or_default() &VSlimPsr7Uri {
 }
 
 pub fn (r &VSlimPsr7Response) clone_with(protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, status int, reason_phrase string) &VSlimPsr7Response {
+	return r.clone_with_owned_headers(protocol_version, clone_header_values(headers),
+		clone_header_names(header_names), body, status, reason_phrase)
+}
+
+// Transfer header maps that a with-method already copied before editing.
+fn (r &VSlimPsr7Response) clone_with_owned_headers(protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, status int, reason_phrase string) &VSlimPsr7Response {
 	resolved_status := default_status(status)
-	mut out := &VSlimPsr7Response{}
-	copy_response_into(mut out, normalize_protocol_version(protocol_version), headers,
-		header_names, body, resolved_status, normalize_reason_phrase(resolved_status, reason_phrase))
+	mut out := &VSlimPsr7Response{
+		status: resolved_status
+		reason_phrase: normalize_reason_phrase(resolved_status, reason_phrase).clone()
+		protocol_version: normalize_protocol_version(protocol_version).clone()
+		headers: headers
+		header_names: header_names
+		body_ref: body
+	}
 	if body == r.body_ref {
 		out.body_pending = copy_psr7_body(r, r.body_pending)
 	}
@@ -89,6 +100,24 @@ pub fn (r &VSlimPsr7ServerRequest) clone_with(method string, request_target stri
 		uploaded_files_ref, parsed_body_ref, clone_assoc_payload_value(attributes_ref), false)
 }
 
+// Keep the URI source lazy until it is read. An already materialized URI can
+// be edited from PHP, so clone it when the snapshot is taken.
+fn (r &VSlimPsr7ServerRequest) clone_with_attributes(request_target string, owned_attrs vphp.PhpValue) &VSlimPsr7ServerRequest {
+	mut uri := r.uri_ref
+	if uri == unsafe { nil } && r.uri_source.contains_any(' \n\t\v\f\r') {
+		// Parse before cloning when whitespace can affect repeated normalization.
+		uri = r.get_uri()
+	}
+	mut out := r.clone_with_owned_attrs(r.method, request_target, r.protocol_version,
+		r.headers, r.header_names, r.body_reference(), uri, r.server_params_ref,
+		r.cookie_params_ref, r.query_params_ref, r.uploaded_files_ref, r.parsed_body_ref,
+		owned_attrs, true)
+	if uri == unsafe { nil } {
+		out.uri_source = r.uri_source.clone()
+	}
+	return out
+}
+
 // The new request takes ownership of owned_attrs.
 fn (r &VSlimPsr7ServerRequest) clone_with_owned_attrs(method string, request_target string, protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, uri &VSlimPsr7Uri, server_params_ref vphp.PhpArray, cookie_params_ref vphp.PhpArray, query_params_ref vphp.PhpArray, uploaded_files_ref vphp.PhpArray, parsed_body_ref vphp.PhpValue, owned_attrs vphp.PhpValue, share_headers bool) &VSlimPsr7ServerRequest {
 	mut out := &VSlimPsr7ServerRequest{}
@@ -123,7 +152,8 @@ fn copy_server_request_into(mut target VSlimPsr7ServerRequest, method string, re
 	}
 	target.body_ref = body
 	target.deferred_body = none
-	target.uri_ref = uri.clone_or_default()
+	target.uri_ref = if uri == unsafe { nil } { uri } else { uri.clone_or_default() }
+	target.uri_source = ''
 	target.server_params_ref = clone_assoc_payload_ref(server_params_ref)
 	target.cookie_params_ref = clone_assoc_payload_ref(cookie_params_ref)
 	target.query_params_ref = clone_assoc_payload_ref(query_params_ref)
