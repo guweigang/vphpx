@@ -121,12 +121,19 @@ interface ResponseInterface extends MessageInterface {
 PHP,
 ];
 
-spl_autoload_register(static function (string $class) use ($defs): void {
-    if (!isset($defs[$class])) {
+$canLoad = false;
+spl_autoload_register(static function (string $class) use ($defs, &$canLoad): void {
+    if (!$canLoad || !isset($defs[$class])) {
         return;
     }
     eval($defs[$class]);
 });
+
+$earlyRequest = new VSlim\Psr7\ServerRequest();
+if ($earlyRequest instanceof Psr\Http\Message\ServerRequestInterface) {
+    throw new RuntimeException('interface should become available only after autoload is enabled');
+}
+$canLoad = true;
 
 var_dump(interface_exists('Psr\\Http\\Message\\MessageInterface', true));
 var_dump(interface_exists('Psr\\Http\\Message\\RequestInterface', true));
@@ -136,6 +143,12 @@ var_dump(interface_exists('Psr\\Http\\Message\\ResponseInterface', true));
 $serverRequest = new VSlim\Psr7\ServerRequest();
 $request = new VSlim\Psr7\Request();
 $response = new VSlim\Psr7\Response();
+
+$caseVariant = 'vSLim\\psr7\\serverrequest';
+if (!($earlyRequest instanceof Psr\Http\Message\ServerRequestInterface)
+    || !(new $caseVariant() instanceof Psr\Http\Message\ServerRequestInterface)) {
+    throw new RuntimeException('case-insensitive repeated construction lost the auto-bound interface');
+}
 
 var_dump($serverRequest instanceof Psr\Http\Message\ServerRequestInterface);
 var_dump($request instanceof Psr\Http\Message\RequestInterface);

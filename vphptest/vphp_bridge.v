@@ -103,16 +103,18 @@ pub fn vphp_wrap_abstract_report_summarize(ptr voidptr, ctx vphp.Context)  {
     res := recv.summarize()
     ctx.return().v[string](res)
 }
+const abstract_report_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: abstract_report_get_prop,
+    write_handler: abstract_report_set_prop,
+    sync_handler: abstract_report_sync_props,
+    new_raw: abstract_report_new_raw,
+    cleanup_raw: abstract_report_cleanup_raw,
+    free_raw: abstract_report_free_raw
+)
+
 @[export: 'abstract_report_handlers']
 pub fn abstract_report_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: abstract_report_get_prop,
-        write_handler: abstract_report_set_prop,
-        sync_handler: abstract_report_sync_props,
-        new_raw: abstract_report_new_raw,
-        cleanup_raw: abstract_report_cleanup_raw,
-        free_raw: abstract_report_free_raw
-    )
+    return abstract_report_class_handlers
 }
 pub fn AbstractReport.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.abstractreport_ce)
@@ -200,12 +202,8 @@ pub fn vphp_wrap_daily_report_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &DailyReport(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'title' },
-        vphp.PhpArgMeta{ index: 1, name: 'summary' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.construct(arg_0, arg_1)
     ctx.return().return_v_object[DailyReport](res, .borrowed)
 }
@@ -217,16 +215,18 @@ pub fn vphp_wrap_daily_report_summarize(ptr voidptr, ctx vphp.Context)  {
     res := recv.summarize()
     ctx.return().v[string](res)
 }
+const daily_report_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: daily_report_get_prop,
+    write_handler: daily_report_set_prop,
+    sync_handler: daily_report_sync_props,
+    new_raw: daily_report_new_raw,
+    cleanup_raw: daily_report_cleanup_raw,
+    free_raw: daily_report_free_raw
+)
+
 @[export: 'daily_report_handlers']
 pub fn daily_report_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: daily_report_get_prop,
-        write_handler: daily_report_set_prop,
-        sync_handler: daily_report_sync_props,
-        new_raw: daily_report_new_raw,
-        cleanup_raw: daily_report_cleanup_raw,
-        free_raw: daily_report_free_raw
-    )
+    return daily_report_class_handlers
 }
 pub fn DailyReport.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.dailyreport_ce)
@@ -313,10 +313,7 @@ pub fn author_sync_props(ptr voidptr, zv &C.zval) {
 pub fn vphp_wrap_author_create(ctx vphp.Context) voidptr {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := Author.create(arg_0)
     return voidptr(res)
 }
@@ -328,16 +325,18 @@ pub fn vphp_wrap_author_get_name(ptr voidptr, ctx vphp.Context)  {
     res := recv.get_name()
     ctx.return().v[string](res)
 }
+const author_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: author_get_prop,
+    write_handler: author_set_prop,
+    sync_handler: author_sync_props,
+    new_raw: author_new_raw,
+    cleanup_raw: author_cleanup_raw,
+    free_raw: author_free_raw
+)
+
 @[export: 'author_handlers']
 pub fn author_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: author_get_prop,
-        write_handler: author_set_prop,
-        sync_handler: author_sync_props,
-        new_raw: author_new_raw,
-        cleanup_raw: author_cleanup_raw,
-        free_raw: author_free_raw
-    )
+    return author_class_handlers
 }
 pub fn Author.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.author_ce)
@@ -442,16 +441,18 @@ pub fn vphp_wrap_post_get_author(ptr voidptr, ctx vphp.Context) voidptr {
     res := recv.get_author()
     return voidptr(res)
 }
+const post_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: post_get_prop,
+    write_handler: post_set_prop,
+    sync_handler: post_sync_props,
+    new_raw: post_new_raw,
+    cleanup_raw: post_cleanup_raw,
+    free_raw: post_free_raw
+)
+
 @[export: 'post_handlers']
 pub fn post_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: post_get_prop,
-        write_handler: post_set_prop,
-        sync_handler: post_sync_props,
-        new_raw: post_new_raw,
-        cleanup_raw: post_cleanup_raw,
-        free_raw: post_free_raw
-    )
+    return post_class_handlers
 }
 pub fn Post.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.post_ce)
@@ -592,12 +593,8 @@ pub fn vphp_wrap_article_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Article(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'title' },
-        vphp.PhpArgMeta{ index: 1, name: 'id' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[int]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[int](1)
     mut vphp_static_sync := vphp.begin_static_sync(ctx, vphp_article_static_state_from_php, vphp_article_static_state_to_php)
     defer { vphp_static_sync.close() }
     res := recv.construct(arg_0, arg_1)
@@ -617,10 +614,7 @@ pub fn vphp_wrap_article_internal_format(ptr voidptr, ctx vphp.Context)  {
 pub fn vphp_wrap_article_create(ctx vphp.Context) voidptr {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'title' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     mut vphp_static_sync := vphp.begin_static_sync(ctx, vphp_article_static_state_from_php, vphp_article_static_state_to_php)
     defer { vphp_static_sync.close() }
     res := Article.create(arg_0)
@@ -689,16 +683,18 @@ pub fn vphp_wrap_article_restore_author(ctx vphp.Context) voidptr {
     res := Article.restore_author(arg_0)
     return voidptr(res)
 }
+const article_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: article_get_prop,
+    write_handler: article_set_prop,
+    sync_handler: article_sync_props,
+    new_raw: article_new_raw,
+    cleanup_raw: article_cleanup_raw,
+    free_raw: article_free_raw
+)
+
 @[export: 'article_handlers']
 pub fn article_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: article_get_prop,
-        write_handler: article_set_prop,
-        sync_handler: article_sync_props,
-        new_raw: article_new_raw,
-        cleanup_raw: article_cleanup_raw,
-        free_raw: article_free_raw
-    )
+    return article_class_handlers
 }
 pub fn Article.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.article_ce)
@@ -805,16 +801,18 @@ pub fn vphp_wrap_story_tell(ptr voidptr, ctx vphp.Context)  {
     res := recv.tell()
     ctx.return().v[string](res)
 }
+const story_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: story_get_prop,
+    write_handler: story_set_prop,
+    sync_handler: story_sync_props,
+    new_raw: story_new_raw,
+    cleanup_raw: story_cleanup_raw,
+    free_raw: story_free_raw
+)
+
 @[export: 'story_handlers']
 pub fn story_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: story_get_prop,
-        write_handler: story_set_prop,
-        sync_handler: story_sync_props,
-        new_raw: story_new_raw,
-        cleanup_raw: story_cleanup_raw,
-        free_raw: story_free_raw
-    )
+    return story_class_handlers
 }
 pub fn Story.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.story_ce)
@@ -902,23 +900,22 @@ pub fn vphp_wrap_alias_base_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &AliasBase(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'label' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.construct(arg_0)
     ctx.return().return_v_object[AliasBase](res, .borrowed)
 }
+const alias_base_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: alias_base_get_prop,
+    write_handler: alias_base_set_prop,
+    sync_handler: alias_base_sync_props,
+    new_raw: alias_base_new_raw,
+    cleanup_raw: alias_base_cleanup_raw,
+    free_raw: alias_base_free_raw
+)
+
 @[export: 'alias_base_handlers']
 pub fn alias_base_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: alias_base_get_prop,
-        write_handler: alias_base_set_prop,
-        sync_handler: alias_base_sync_props,
-        new_raw: alias_base_new_raw,
-        cleanup_raw: alias_base_cleanup_raw,
-        free_raw: alias_base_free_raw
-    )
+    return alias_base_class_handlers
 }
 pub fn AliasBase.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.demo__contracts__aliasbase_ce)
@@ -1006,12 +1003,8 @@ pub fn vphp_wrap_alias_worker_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &AliasWorker(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'label' },
-        vphp.PhpArgMeta{ index: 1, name: 'title' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.construct(arg_0, arg_1)
     ctx.return().return_v_object[AliasWorker](res, .borrowed)
 }
@@ -1039,16 +1032,18 @@ pub fn vphp_wrap_alias_worker_ping(ptr voidptr, ctx vphp.Context)  {
     res := recv.ping()
     ctx.return().v[string](res)
 }
+const alias_worker_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: alias_worker_get_prop,
+    write_handler: alias_worker_set_prop,
+    sync_handler: alias_worker_sync_props,
+    new_raw: alias_worker_new_raw,
+    cleanup_raw: alias_worker_cleanup_raw,
+    free_raw: alias_worker_free_raw
+)
+
 @[export: 'alias_worker_handlers']
 pub fn alias_worker_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: alias_worker_get_prop,
-        write_handler: alias_worker_set_prop,
-        sync_handler: alias_worker_sync_props,
-        new_raw: alias_worker_new_raw,
-        cleanup_raw: alias_worker_cleanup_raw,
-        free_raw: alias_worker_free_raw
-    )
+    return alias_worker_class_handlers
 }
 pub fn AliasWorker.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.aliasworker_ce)
@@ -1130,16 +1125,18 @@ pub fn runtime_demo_base_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const runtime_demo_base_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: runtime_demo_base_exception_get_prop,
+    write_handler: runtime_demo_base_exception_set_prop,
+    sync_handler: runtime_demo_base_exception_sync_props,
+    new_raw: runtime_demo_base_exception_new_raw,
+    cleanup_raw: runtime_demo_base_exception_cleanup_raw,
+    free_raw: runtime_demo_base_exception_free_raw
+)
+
 @[export: 'runtime_demo_base_exception_handlers']
 pub fn runtime_demo_base_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: runtime_demo_base_exception_get_prop,
-        write_handler: runtime_demo_base_exception_set_prop,
-        sync_handler: runtime_demo_base_exception_sync_props,
-        new_raw: runtime_demo_base_exception_new_raw,
-        cleanup_raw: runtime_demo_base_exception_cleanup_raw,
-        free_raw: runtime_demo_base_exception_free_raw
-    )
+    return runtime_demo_base_exception_class_handlers
 }
 pub fn RuntimeDemoBaseException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.runtimedemo__baseexception_ce)
@@ -1221,16 +1218,18 @@ pub fn runtime_demo_child_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const runtime_demo_child_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: runtime_demo_child_exception_get_prop,
+    write_handler: runtime_demo_child_exception_set_prop,
+    sync_handler: runtime_demo_child_exception_sync_props,
+    new_raw: runtime_demo_child_exception_new_raw,
+    cleanup_raw: runtime_demo_child_exception_cleanup_raw,
+    free_raw: runtime_demo_child_exception_free_raw
+)
+
 @[export: 'runtime_demo_child_exception_handlers']
 pub fn runtime_demo_child_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: runtime_demo_child_exception_get_prop,
-        write_handler: runtime_demo_child_exception_set_prop,
-        sync_handler: runtime_demo_child_exception_sync_props,
-        new_raw: runtime_demo_child_exception_new_raw,
-        cleanup_raw: runtime_demo_child_exception_cleanup_raw,
-        free_raw: runtime_demo_child_exception_free_raw
-    )
+    return runtime_demo_child_exception_class_handlers
 }
 pub fn RuntimeDemoChildException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.runtimedemo__childexception_ce)
@@ -1318,10 +1317,7 @@ pub fn vphp_wrap_callable_processor_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &CallableProcessor(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     recv.construct(arg_0)
 }
 @[export: 'vphp_wrap_callable_processor_process']
@@ -1559,16 +1555,18 @@ pub fn vphp_wrap_callable_processor_direct_defaults(ctx vphp.Context)  {
     res := CallableProcessor.direct_defaults(arg_0, arg_1, arg_2, arg_3, arg_4, arg_5)
     ctx.return().v[string](res)
 }
+const callable_processor_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: callable_processor_get_prop,
+    write_handler: callable_processor_set_prop,
+    sync_handler: callable_processor_sync_props,
+    new_raw: callable_processor_new_raw,
+    cleanup_raw: callable_processor_cleanup_raw,
+    free_raw: callable_processor_free_raw
+)
+
 @[export: 'callable_processor_handlers']
 pub fn callable_processor_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: callable_processor_get_prop,
-        write_handler: callable_processor_set_prop,
-        sync_handler: callable_processor_sync_props,
-        new_raw: callable_processor_new_raw,
-        cleanup_raw: callable_processor_cleanup_raw,
-        free_raw: callable_processor_free_raw
-    )
+    return callable_processor_class_handlers
 }
 pub fn CallableProcessor.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.callableprocessor_ce)
@@ -1643,18 +1641,14 @@ pub fn vphp_wrap_finder_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Finder(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    recv.construct(arg_0)
+    recv.construct(ctx)
 }
 @[export: 'vphp_wrap_finder_find']
 pub fn vphp_wrap_finder_find(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Finder(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'keyword' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_option[string](fn [arg_0, recv] () ?string {
         return recv.find(arg_0)
     })
@@ -1664,10 +1658,7 @@ pub fn vphp_wrap_finder_index_of(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Finder(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'keyword' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_option[int](fn [arg_0, recv] () ?int {
         return recv.index_of(arg_0)
     })
@@ -1677,10 +1668,7 @@ pub fn vphp_wrap_finder_has_match(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Finder(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'keyword' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_option[bool](fn [arg_0, recv] () ?bool {
         return recv.has_match(arg_0)
     })
@@ -1689,24 +1677,23 @@ pub fn vphp_wrap_finder_has_match(ptr voidptr, ctx vphp.Context)  {
 pub fn vphp_wrap_finder_try_parse_int(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 's' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_option[int](fn [arg_0] () ?int {
         return Finder.try_parse_int(arg_0)
     })
 }
+const finder_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: finder_get_prop,
+    write_handler: finder_set_prop,
+    sync_handler: finder_sync_props,
+    new_raw: finder_new_raw,
+    cleanup_raw: finder_cleanup_raw,
+    free_raw: finder_free_raw
+)
+
 @[export: 'finder_handlers']
 pub fn finder_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: finder_get_prop,
-        write_handler: finder_set_prop,
-        sync_handler: finder_sync_props,
-        new_raw: finder_new_raw,
-        cleanup_raw: finder_cleanup_raw,
-        free_raw: finder_free_raw
-    )
+    return finder_class_handlers
 }
 pub fn Finder.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.finder_ce)
@@ -1799,10 +1786,7 @@ pub fn vphp_wrap_readonly_record_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &ReadonlyRecord(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'title' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.construct(arg_0)
     ctx.return().return_v_object[ReadonlyRecord](res, .borrowed)
 }
@@ -1814,16 +1798,18 @@ pub fn vphp_wrap_readonly_record_reveal(ptr voidptr, ctx vphp.Context)  {
     res := recv.reveal()
     ctx.return().v[string](res)
 }
+const readonly_record_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: readonly_record_get_prop,
+    write_handler: readonly_record_set_prop,
+    sync_handler: readonly_record_sync_props,
+    new_raw: readonly_record_new_raw,
+    cleanup_raw: readonly_record_cleanup_raw,
+    free_raw: readonly_record_free_raw
+)
+
 @[export: 'readonly_record_handlers']
 pub fn readonly_record_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: readonly_record_get_prop,
-        write_handler: readonly_record_set_prop,
-        sync_handler: readonly_record_sync_props,
-        new_raw: readonly_record_new_raw,
-        cleanup_raw: readonly_record_cleanup_raw,
-        free_raw: readonly_record_free_raw
-    )
+    return readonly_record_class_handlers
 }
 pub fn ReadonlyRecord.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.readonlyrecord_ce)
@@ -1927,16 +1913,18 @@ pub fn vphp_module_probe_read_only_box_sync_props(ptr voidptr, zv &C.zval) {
         vphp.PhpObjectPropertyHandler.sync_property(out, 'value', obj.value)
     }
 }
+const vphp_module_probe_read_only_box_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vphp_module_probe_read_only_box_get_prop,
+    write_handler: vphp_module_probe_read_only_box_set_prop,
+    sync_handler: vphp_module_probe_read_only_box_sync_props,
+    new_raw: vphp_module_probe_read_only_box_new_raw,
+    cleanup_raw: vphp_module_probe_read_only_box_cleanup_raw,
+    free_raw: vphp_module_probe_read_only_box_free_raw
+)
+
 @[export: 'vphp_module_probe_read_only_box_handlers']
 pub fn vphp_module_probe_read_only_box_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vphp_module_probe_read_only_box_get_prop,
-        write_handler: vphp_module_probe_read_only_box_set_prop,
-        sync_handler: vphp_module_probe_read_only_box_sync_props,
-        new_raw: vphp_module_probe_read_only_box_new_raw,
-        cleanup_raw: vphp_module_probe_read_only_box_cleanup_raw,
-        free_raw: vphp_module_probe_read_only_box_free_raw
-    )
+    return vphp_module_probe_read_only_box_class_handlers
 }
 pub fn VphpModuleProbeReadOnlyBox.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vphp__compiler__moduleprobereadonlybox_ce)
@@ -2109,10 +2097,7 @@ pub fn vphp_wrap_vphp_module_probe_box_compound_identity(ptr voidptr, ctx vphp.C
     mut recv := unsafe { &VphpModuleProbeBox(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.compound_identity(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -2139,16 +2124,18 @@ pub fn vphp_wrap_vphp_module_probe_box_static_label(ctx vphp.Context)  {
     res := VphpModuleProbeBox.static_label()
     ctx.return().v[string](res)
 }
+const vphp_module_probe_box_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vphp_module_probe_box_get_prop,
+    write_handler: vphp_module_probe_box_set_prop,
+    sync_handler: vphp_module_probe_box_sync_props,
+    new_raw: vphp_module_probe_box_new_raw,
+    cleanup_raw: vphp_module_probe_box_cleanup_raw,
+    free_raw: vphp_module_probe_box_free_raw
+)
+
 @[export: 'vphp_module_probe_box_handlers']
 pub fn vphp_module_probe_box_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vphp_module_probe_box_get_prop,
-        write_handler: vphp_module_probe_box_set_prop,
-        sync_handler: vphp_module_probe_box_sync_props,
-        new_raw: vphp_module_probe_box_new_raw,
-        cleanup_raw: vphp_module_probe_box_cleanup_raw,
-        free_raw: vphp_module_probe_box_free_raw
-    )
+    return vphp_module_probe_box_class_handlers
 }
 pub fn VphpModuleProbeBox.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vphp__compiler__moduleprobebox_ce)
@@ -2244,10 +2231,7 @@ pub fn vphp_wrap_vphp_copyable_box_hold(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VphpCopyableBox(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     recv.hold(arg_0)
 }
 @[export: 'vphp_wrap_vphp_copyable_box_clone_initialized']
@@ -2263,10 +2247,7 @@ pub fn vphp_wrap_vphp_copyable_box_bump(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VphpCopyableBox(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'delta' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     recv.bump(arg_0)
 }
 @[export: 'vphp_wrap_vphp_copyable_box_state']
@@ -2299,17 +2280,19 @@ pub fn vphp_wrap_vphp_copyable_box_unserialize_state(ptr voidptr, ctx vphp.Conte
     }
     recv.unserialize_state(arg_0)
 }
+const vphp_copyable_box_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vphp_copyable_box_get_prop,
+    write_handler: vphp_copyable_box_set_prop,
+    sync_handler: vphp_copyable_box_sync_props,
+    new_raw: vphp_copyable_box_new_raw,
+    cleanup_raw: vphp_copyable_box_cleanup_raw,
+    free_raw: vphp_copyable_box_free_raw,
+    init_php_state: vphp_copyable_box_init_php_state
+)
+
 @[export: 'vphp_copyable_box_handlers']
 pub fn vphp_copyable_box_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vphp_copyable_box_get_prop,
-        write_handler: vphp_copyable_box_set_prop,
-        sync_handler: vphp_copyable_box_sync_props,
-        new_raw: vphp_copyable_box_new_raw,
-        cleanup_raw: vphp_copyable_box_cleanup_raw,
-        free_raw: vphp_copyable_box_free_raw,
-        init_php_state: vphp_copyable_box_init_php_state
-    )
+    return vphp_copyable_box_class_handlers
 }
 fn vphp_copyable_box_init_php_state(ptr voidptr) {
     unsafe {
@@ -2439,17 +2422,19 @@ pub fn vphp_wrap_vphp_tagged_box_unserialize_tagged_state(ptr voidptr, ctx vphp.
     }
     recv.unserialize_tagged_state(arg_0)
 }
+const vphp_tagged_box_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vphp_tagged_box_get_prop,
+    write_handler: vphp_tagged_box_set_prop,
+    sync_handler: vphp_tagged_box_sync_props,
+    new_raw: vphp_tagged_box_new_raw,
+    cleanup_raw: vphp_tagged_box_cleanup_raw,
+    free_raw: vphp_tagged_box_free_raw,
+    init_php_state: vphp_tagged_box_init_php_state
+)
+
 @[export: 'vphp_tagged_box_handlers']
 pub fn vphp_tagged_box_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vphp_tagged_box_get_prop,
-        write_handler: vphp_tagged_box_set_prop,
-        sync_handler: vphp_tagged_box_sync_props,
-        new_raw: vphp_tagged_box_new_raw,
-        cleanup_raw: vphp_tagged_box_cleanup_raw,
-        free_raw: vphp_tagged_box_free_raw,
-        init_php_state: vphp_tagged_box_init_php_state
-    )
+    return vphp_tagged_box_class_handlers
 }
 fn vphp_tagged_box_init_php_state(ptr voidptr) {
     unsafe {
@@ -2567,17 +2552,19 @@ pub fn vphp_numbered_box_sync_props(ptr voidptr, zv &C.zval) {
         vphp.PhpObjectPropertyHandler.sync_property(out, 'count', obj.VphpTaggedBox.VphpCopyableBox.count)
     }
 }
+const vphp_numbered_box_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vphp_numbered_box_get_prop,
+    write_handler: vphp_numbered_box_set_prop,
+    sync_handler: vphp_numbered_box_sync_props,
+    new_raw: vphp_numbered_box_new_raw,
+    cleanup_raw: vphp_numbered_box_cleanup_raw,
+    free_raw: vphp_numbered_box_free_raw,
+    init_php_state: vphp_numbered_box_init_php_state
+)
+
 @[export: 'vphp_numbered_box_handlers']
 pub fn vphp_numbered_box_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vphp_numbered_box_get_prop,
-        write_handler: vphp_numbered_box_set_prop,
-        sync_handler: vphp_numbered_box_sync_props,
-        new_raw: vphp_numbered_box_new_raw,
-        cleanup_raw: vphp_numbered_box_cleanup_raw,
-        free_raw: vphp_numbered_box_free_raw,
-        init_php_state: vphp_numbered_box_init_php_state
-    )
+    return vphp_numbered_box_class_handlers
 }
 fn vphp_numbered_box_init_php_state(ptr voidptr) {
     unsafe {
@@ -2656,16 +2643,18 @@ pub fn vphp_module_probe_typed_consts_sync_props(ptr voidptr, zv &C.zval) {
 pub fn VphpModuleProbeTypedConsts.consts() VphpModuleProbeConsts {
     return compiler_probe_consts
 }
+const vphp_module_probe_typed_consts_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vphp_module_probe_typed_consts_get_prop,
+    write_handler: vphp_module_probe_typed_consts_set_prop,
+    sync_handler: vphp_module_probe_typed_consts_sync_props,
+    new_raw: vphp_module_probe_typed_consts_new_raw,
+    cleanup_raw: vphp_module_probe_typed_consts_cleanup_raw,
+    free_raw: vphp_module_probe_typed_consts_free_raw
+)
+
 @[export: 'vphp_module_probe_typed_consts_handlers']
 pub fn vphp_module_probe_typed_consts_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vphp_module_probe_typed_consts_get_prop,
-        write_handler: vphp_module_probe_typed_consts_set_prop,
-        sync_handler: vphp_module_probe_typed_consts_sync_props,
-        new_raw: vphp_module_probe_typed_consts_new_raw,
-        cleanup_raw: vphp_module_probe_typed_consts_cleanup_raw,
-        free_raw: vphp_module_probe_typed_consts_free_raw
-    )
+    return vphp_module_probe_typed_consts_class_handlers
 }
 pub fn VphpModuleProbeTypedConsts.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vphp__compiler__moduleprobetypedconsts_ce)
@@ -2841,16 +2830,18 @@ pub fn vphp_wrap_vphp_module_probe_wrapper_box_change_props(ptr voidptr, ctx vph
     }
     recv.change_props(arg_0, arg_1, arg_2, arg_3, arg_4, arg_5)
 }
+const vphp_module_probe_wrapper_box_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vphp_module_probe_wrapper_box_get_prop,
+    write_handler: vphp_module_probe_wrapper_box_set_prop,
+    sync_handler: vphp_module_probe_wrapper_box_sync_props,
+    new_raw: vphp_module_probe_wrapper_box_new_raw,
+    cleanup_raw: vphp_module_probe_wrapper_box_cleanup_raw,
+    free_raw: vphp_module_probe_wrapper_box_free_raw
+)
+
 @[export: 'vphp_module_probe_wrapper_box_handlers']
 pub fn vphp_module_probe_wrapper_box_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vphp_module_probe_wrapper_box_get_prop,
-        write_handler: vphp_module_probe_wrapper_box_set_prop,
-        sync_handler: vphp_module_probe_wrapper_box_sync_props,
-        new_raw: vphp_module_probe_wrapper_box_new_raw,
-        cleanup_raw: vphp_module_probe_wrapper_box_cleanup_raw,
-        free_raw: vphp_module_probe_wrapper_box_free_raw
-    )
+    return vphp_module_probe_wrapper_box_class_handlers
 }
 pub fn VphpModuleProbeWrapperBox.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vphp__compiler__moduleprobewrapperbox_ce)
@@ -2956,10 +2947,7 @@ pub fn vphp_wrap_trait_post_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &TraitPost(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'title' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.construct(arg_0)
     ctx.return().return_v_object[TraitPost](res, .borrowed)
 }
@@ -2995,16 +2983,18 @@ pub fn vphp_wrap_trait_post_internal_trait(ptr voidptr, ctx vphp.Context)  {
     res := recv.internal_trait()
     ctx.return().v[string](res)
 }
+const trait_post_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: trait_post_get_prop,
+    write_handler: trait_post_set_prop,
+    sync_handler: trait_post_sync_props,
+    new_raw: trait_post_new_raw,
+    cleanup_raw: trait_post_cleanup_raw,
+    free_raw: trait_post_free_raw
+)
+
 @[export: 'trait_post_handlers']
 pub fn trait_post_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: trait_post_get_prop,
-        write_handler: trait_post_set_prop,
-        sync_handler: trait_post_sync_props,
-        new_raw: trait_post_new_raw,
-        cleanup_raw: trait_post_cleanup_raw,
-        free_raw: trait_post_free_raw
-    )
+    return trait_post_class_handlers
 }
 pub fn TraitPost.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.traitpost_ce)
@@ -3103,10 +3093,7 @@ pub fn vphp_wrap_validator_check(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Validator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'input' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_result[bool](fn [arg_0, recv] () !bool {
         return recv.check(arg_0)!
     })
@@ -3116,10 +3103,7 @@ pub fn vphp_wrap_validator_sanitize(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Validator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'input' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_result[string](fn [arg_0, recv] () !string {
         return recv.sanitize(arg_0)!
     })
@@ -3129,10 +3113,7 @@ pub fn vphp_wrap_validator_assert_valid(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &Validator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'input' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_result_void(fn [arg_0, recv] () ! {
         recv.assert_valid(arg_0)!
     })
@@ -3141,24 +3122,23 @@ pub fn vphp_wrap_validator_assert_valid(ptr voidptr, ctx vphp.Context)  {
 pub fn vphp_wrap_validator_parse_int(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 's' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_result[int](fn [arg_0] () !int {
         return Validator.parse_int(arg_0)!
     })
 }
+const validator_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: validator_get_prop,
+    write_handler: validator_set_prop,
+    sync_handler: validator_sync_props,
+    new_raw: validator_new_raw,
+    cleanup_raw: validator_cleanup_raw,
+    free_raw: validator_free_raw
+)
+
 @[export: 'validator_handlers']
 pub fn validator_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: validator_get_prop,
-        write_handler: validator_set_prop,
-        sync_handler: validator_sync_props,
-        new_raw: validator_new_raw,
-        cleanup_raw: validator_cleanup_raw,
-        free_raw: validator_free_raw
-    )
+    return validator_class_handlers
 }
 pub fn Validator.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.validator_ce)
@@ -3246,10 +3226,7 @@ pub fn vphp_wrap_dispatchable_sample_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &DispatchableSample(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.construct(arg_0)
     ctx.return().return_v_object[DispatchableSample](res, .borrowed)
 }
@@ -3265,16 +3242,18 @@ pub fn vphp_wrap_dispatchable_sample_tagged(ptr voidptr, ctx vphp.Context)  {
     res := recv.tagged(arg_0)
     ctx.return().v[string](res)
 }
+const dispatchable_sample_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: dispatchable_sample_get_prop,
+    write_handler: dispatchable_sample_set_prop,
+    sync_handler: dispatchable_sample_sync_props,
+    new_raw: dispatchable_sample_new_raw,
+    cleanup_raw: dispatchable_sample_cleanup_raw,
+    free_raw: dispatchable_sample_free_raw
+)
+
 @[export: 'dispatchable_sample_handlers']
 pub fn dispatchable_sample_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: dispatchable_sample_get_prop,
-        write_handler: dispatchable_sample_set_prop,
-        sync_handler: dispatchable_sample_sync_props,
-        new_raw: dispatchable_sample_new_raw,
-        cleanup_raw: dispatchable_sample_cleanup_raw,
-        free_raw: dispatchable_sample_free_raw
-    )
+    return dispatchable_sample_class_handlers
 }
 pub fn DispatchableSample.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.dispatchablesample_ce)
@@ -3360,33 +3339,32 @@ pub fn v_php_task_sync_props(ptr voidptr, zv &C.zval) {
 pub fn vphp_wrap_v_php_task_spawn(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    VPhpTask.@spawn(arg_0)
+    VPhpTask.@spawn(ctx)
 }
 @[export: 'vphp_wrap_v_php_task_wait']
 pub fn vphp_wrap_v_php_task_wait(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    VPhpTask.wait(arg_0)
+    VPhpTask.wait(ctx)
 }
 @[export: 'vphp_wrap_v_php_task_list']
 pub fn vphp_wrap_v_php_task_list(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    VPhpTask.list(arg_0)
+    VPhpTask.list(ctx)
 }
+const v_php_task_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: v_php_task_get_prop,
+    write_handler: v_php_task_set_prop,
+    sync_handler: v_php_task_sync_props,
+    new_raw: v_php_task_new_raw,
+    cleanup_raw: v_php_task_cleanup_raw,
+    free_raw: v_php_task_free_raw
+)
+
 @[export: 'v_php_task_handlers']
 pub fn v_php_task_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: v_php_task_get_prop,
-        write_handler: v_php_task_set_prop,
-        sync_handler: v_php_task_sync_props,
-        new_raw: v_php_task_new_raw,
-        cleanup_raw: v_php_task_cleanup_raw,
-        free_raw: v_php_task_free_raw
-    )
+    return v_php_task_class_handlers
 }
 pub fn VPhpTask.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vphp__task_ce)
@@ -3474,10 +3452,7 @@ pub fn vphp_wrap_stringable_box_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &StringableBox(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.construct(arg_0)
     ctx.return().return_v_object[StringableBox](res, .borrowed)
 }
@@ -3489,16 +3464,18 @@ pub fn vphp_wrap_stringable_box_str(ptr voidptr, ctx vphp.Context)  {
     res := recv.str()
     ctx.return().v[string](res)
 }
+const stringable_box_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: stringable_box_get_prop,
+    write_handler: stringable_box_set_prop,
+    sync_handler: stringable_box_sync_props,
+    new_raw: stringable_box_new_raw,
+    cleanup_raw: stringable_box_cleanup_raw,
+    free_raw: stringable_box_free_raw
+)
+
 @[export: 'stringable_box_handlers']
 pub fn stringable_box_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: stringable_box_get_prop,
-        write_handler: stringable_box_set_prop,
-        sync_handler: stringable_box_sync_props,
-        new_raw: stringable_box_new_raw,
-        cleanup_raw: stringable_box_cleanup_raw,
-        free_raw: stringable_box_free_raw
-    )
+    return stringable_box_class_handlers
 }
 pub fn StringableBox.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.stringablebox_ce)
@@ -3550,10 +3527,7 @@ fn vphp_wrap_v_add(ctx vphp.Context) {
 fn vphp_wrap_v_greet(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := v_greet(arg_0)
     ctx.return().v[string](res)
 }
@@ -3582,12 +3556,8 @@ fn vphp_wrap_v_float_id(ctx vphp.Context) {
 fn vphp_wrap_v_pure_map_test(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'k' },
-        vphp.PhpArgMeta{ index: 1, name: 'v' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := v_pure_map_test(arg_0, arg_1)
     ctx.return().v[map[string]string](res)
 }
@@ -3596,52 +3566,43 @@ fn vphp_wrap_v_pure_map_test(ctx vphp.Context) {
 fn vphp_wrap_v_process_list(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_process_list(arg_0)
+    v_process_list(ctx)
 }
 
 @[export: 'vphp_wrap_v_test_map']
 fn vphp_wrap_v_test_map(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_test_map(arg_0)
+    v_test_map(ctx)
 }
 
 @[export: 'vphp_wrap_v_get_config']
 fn vphp_wrap_v_get_config(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_get_config(arg_0)
+    v_get_config(ctx)
 }
 
 @[export: 'vphp_wrap_v_get_user']
 fn vphp_wrap_v_get_user(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_get_user(arg_0)
+    v_get_user(ctx)
 }
 
 @[export: 'vphp_wrap_v_call_back']
 fn vphp_wrap_v_call_back(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_call_back(arg_0)
+    v_call_back(ctx)
 }
 
 @[export: 'vphp_wrap_v_bind_class_interface']
 fn vphp_wrap_v_bind_class_interface(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'className' },
-        vphp.PhpArgMeta{ index: 1, name: 'ifaceName' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := v_bind_class_interface(arg_0, arg_1)
     ctx.return().v[bool](res)
 }
@@ -3650,80 +3611,70 @@ fn vphp_wrap_v_bind_class_interface(ctx vphp.Context) {
 fn vphp_wrap_v_complex_test(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_complex_test(arg_0)
+    v_complex_test(ctx)
 }
 
 @[export: 'vphp_wrap_v_persistent_nested_roundtrip']
 fn vphp_wrap_v_persistent_nested_roundtrip(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_persistent_nested_roundtrip(arg_0)
+    v_persistent_nested_roundtrip(ctx)
 }
 
 @[export: 'vphp_wrap_v_persistent_multi_nested_stress']
 fn vphp_wrap_v_persistent_multi_nested_stress(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_persistent_multi_nested_stress(arg_0)
+    v_persistent_multi_nested_stress(ctx)
 }
 
 @[export: 'vphp_wrap_v_analyze_user_object']
 fn vphp_wrap_v_analyze_user_object(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_analyze_user_object(arg_0)
+    v_analyze_user_object(ctx)
 }
 
 @[export: 'vphp_wrap_v_mutate_user_object']
 fn vphp_wrap_v_mutate_user_object(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_mutate_user_object(arg_0)
+    v_mutate_user_object(ctx)
 }
 
 @[export: 'vphp_wrap_v_check_user_object_props']
 fn vphp_wrap_v_check_user_object_props(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_check_user_object_props(arg_0)
+    v_check_user_object_props(ctx)
 }
 
 @[export: 'vphp_wrap_v_construct_php_object']
 fn vphp_wrap_v_construct_php_object(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_construct_php_object(arg_0)
+    v_construct_php_object(ctx)
 }
 
 @[export: 'vphp_wrap_v_call_php_static_method']
 fn vphp_wrap_v_call_php_static_method(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_call_php_static_method(arg_0)
+    v_call_php_static_method(ctx)
 }
 
 @[export: 'vphp_wrap_v_mutate_php_static_prop']
 fn vphp_wrap_v_mutate_php_static_prop(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_mutate_php_static_prop(arg_0)
+    v_mutate_php_static_prop(ctx)
 }
 
 @[export: 'vphp_wrap_v_read_php_class_constant']
 fn vphp_wrap_v_read_php_class_constant(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_read_php_class_constant(arg_0)
+    v_read_php_class_constant(ctx)
 }
 
 @[export: 'vphp_wrap_v_typed_php_interop']
@@ -3742,8 +3693,7 @@ fn vphp_wrap_v_typed_php_interop(ctx vphp.Context) {
 fn vphp_wrap_v_typed_object_restore(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_typed_object_restore(arg_0)
+    v_typed_object_restore(ctx)
 }
 
 @[export: 'vphp_wrap_v_zval_conversion_api']
@@ -3778,10 +3728,7 @@ fn vphp_wrap_v_persistent_fallback_counter_probe(ctx vphp.Context) {
 fn vphp_wrap_v_request_scope_counter_probe(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'rounds' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := v_request_scope_counter_probe(arg_0)
     ctx.return().v[string](res)
 }
@@ -3802,24 +3749,21 @@ fn vphp_wrap_v_php_value_zbox_lifecycle_probe(ctx vphp.Context) {
 fn vphp_wrap_v_unified_object_interop(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_unified_object_interop(arg_0)
+    v_unified_object_interop(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_class_named_api']
 fn vphp_wrap_v_php_class_named_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_class_named_api(arg_0)
+    v_php_class_named_api(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_function_named_api']
 fn vphp_wrap_v_php_function_named_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_function_named_api(arg_0)
+    v_php_function_named_api(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_closure_api']
@@ -3850,8 +3794,7 @@ fn vphp_wrap_v_php_closure_persistent_api(ctx vphp.Context) {
 fn vphp_wrap_v_php_class_meta_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_class_meta_api(arg_0)
+    v_php_class_meta_api(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_object_api']
@@ -4017,12 +3960,8 @@ fn vphp_wrap_v_php_arg_binding_optional_scalar_api(ctx vphp.Context) {
 fn vphp_wrap_v_php_direct_arg_camel_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'firstName' },
-        vphp.PhpArgMeta{ index: 1, name: 'defaultValue' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := v_php_direct_arg_camel_api(arg_0, arg_1)
     ctx.return().v[string](res)
 }
@@ -4089,8 +4028,7 @@ fn vphp_wrap_v_php_semantic_params_struct_api(ctx vphp.Context) {
 fn vphp_wrap_v_php_args_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    res := v_php_args_api(arg_0)
+    res := v_php_args_api(ctx)
     ctx.return().v[string](res)
 }
 
@@ -4144,10 +4082,7 @@ fn vphp_wrap_v_php_wrapper_param_api(ctx vphp.Context) {
 fn vphp_wrap_v_php_optional_value_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'value' },
-    ])
-    arg_0 := if php_args.has(0) { ?vphp.PhpValue(php_args.at(0).value) } else { none }
+    arg_0 := ctx.ex.arg_value_opt(0)
     res := v_php_optional_value_api(arg_0)
     ctx.return().v[string](res)
 }
@@ -4168,10 +4103,7 @@ fn vphp_wrap_v_php_optional_object_api(ctx vphp.Context) {
 fn vphp_wrap_v_php_return_value_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := v_php_return_value_api(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -4393,96 +4325,84 @@ fn vphp_wrap_v_php_enum_api(ctx vphp.Context) {
 fn vphp_wrap_v_unified_ownership_interop(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_unified_ownership_interop(arg_0)
+    v_unified_ownership_interop(ctx)
 }
 
 @[export: 'vphp_wrap_v_read_php_global_const']
 fn vphp_wrap_v_read_php_global_const(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_read_php_global_const(arg_0)
+    v_read_php_global_const(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_symbol_exists']
 fn vphp_wrap_v_php_symbol_exists(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_symbol_exists(arg_0)
+    v_php_symbol_exists(ctx)
 }
 
 @[export: 'vphp_wrap_v_include_php_file']
 fn vphp_wrap_v_include_php_file(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_include_php_file(arg_0)
+    v_include_php_file(ctx)
 }
 
 @[export: 'vphp_wrap_v_include_php_file_once']
 fn vphp_wrap_v_include_php_file_once(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_include_php_file_once(arg_0)
+    v_include_php_file_once(ctx)
 }
 
 @[export: 'vphp_wrap_v_include_php_module_demo']
 fn vphp_wrap_v_include_php_module_demo(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_include_php_module_demo(arg_0)
+    v_include_php_module_demo(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_object_meta']
 fn vphp_wrap_v_php_object_meta(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_object_meta(arg_0)
+    v_php_object_meta(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_object_introspection']
 fn vphp_wrap_v_php_object_introspection(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_object_introspection(arg_0)
+    v_php_object_introspection(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_array_introspection']
 fn vphp_wrap_v_php_array_introspection(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_array_introspection(arg_0)
+    v_php_array_introspection(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_object_probe']
 fn vphp_wrap_v_php_object_probe(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_object_probe(arg_0)
+    v_php_object_probe(ctx)
 }
 
 @[export: 'vphp_wrap_v_trigger_user_action']
 fn vphp_wrap_v_trigger_user_action(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_trigger_user_action(arg_0)
+    v_trigger_user_action(ctx)
 }
 
 @[export: 'vphp_wrap_v_call_php_closure']
 fn vphp_wrap_v_call_php_closure(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_call_php_closure(arg_0)
+    v_call_php_closure(ctx)
 }
 
 @[export: 'vphp_wrap_v_call_php_closure_helper']
@@ -4501,8 +4421,7 @@ fn vphp_wrap_v_call_php_closure_helper(ctx vphp.Context) {
 fn vphp_wrap_v_test_globals(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_test_globals(arg_0)
+    v_test_globals(ctx)
 }
 
 __global C.struct_closure_arginfo_v_get_v_closure voidptr
@@ -4557,8 +4476,7 @@ fn vphp_wrap_v_get_v_closure_auto(ctx vphp.Context) {
 fn vphp_wrap_v_iter_helpers_demo(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_iter_helpers_demo(arg_0)
+    v_iter_helpers_demo(ctx)
 }
 
 @[export: 'vphp_wrap_v_iterable_object_demo']
@@ -4577,16 +4495,14 @@ fn vphp_wrap_v_iterable_object_demo(ctx vphp.Context) {
 fn vphp_wrap_v_reverse_string(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_reverse_string(arg_0)
+    v_reverse_string(ctx)
 }
 
 @[export: 'vphp_wrap_v_logic_main']
 fn vphp_wrap_v_logic_main(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_logic_main(arg_0)
+    v_logic_main(ctx)
 }
 
 @[export: 'vphp_wrap_v_invoke_callable']
@@ -5229,16 +5145,14 @@ fn vphp_wrap_v_get_struct_failing_defaults_closure(ctx vphp.Context) {
 fn vphp_wrap_v_invoke_legacy_struct_closure(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_invoke_legacy_struct_closure(arg_0)
+    v_invoke_legacy_struct_closure(ctx)
 }
 
 @[export: 'vphp_wrap_v_invoke_legacy_struct_closure_void']
 fn vphp_wrap_v_invoke_legacy_struct_closure_void(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_invoke_legacy_struct_closure_void(arg_0)
+    v_invoke_legacy_struct_closure_void(ctx)
 }
 
 __global C.struct_closure_arginfo_v_get_variadic_value_closure voidptr
@@ -5413,32 +5327,28 @@ fn vphp_wrap_v_get_variadic_scalar_value(ctx vphp.Context) {
 fn vphp_wrap_v_invoke_legacy_variadic_scalar(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_invoke_legacy_variadic_scalar(arg_0)
+    v_invoke_legacy_variadic_scalar(ctx)
 }
 
 @[export: 'vphp_wrap_v_invoke_legacy_variadic_scalar_alias']
 fn vphp_wrap_v_invoke_legacy_variadic_scalar_alias(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_invoke_legacy_variadic_scalar_alias(arg_0)
+    v_invoke_legacy_variadic_scalar_alias(ctx)
 }
 
 @[export: 'vphp_wrap_v_invoke_legacy_variadic_void']
 fn vphp_wrap_v_invoke_legacy_variadic_void(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_invoke_legacy_variadic_void(arg_0)
+    v_invoke_legacy_variadic_void(ctx)
 }
 
 @[export: 'vphp_wrap_v_invoke_legacy_variadic_void_alias']
 fn vphp_wrap_v_invoke_legacy_variadic_void_alias(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_invoke_legacy_variadic_void_alias(arg_0)
+    v_invoke_legacy_variadic_void_alias(ctx)
 }
 
 @[export: 'vphp_wrap_v_php_literal_params']
@@ -5739,12 +5649,8 @@ fn vphp_wrap_v_test_concurrent_object_roots(ctx vphp.Context) {
 fn vphp_wrap_v_find_after(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'haystack' },
-        vphp.PhpArgMeta{ index: 1, name: 'needle' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     ctx.return().from_option[string](fn [arg_0, arg_1] () ?string {
         return v_find_after(arg_0, arg_1)
     })
@@ -5754,12 +5660,8 @@ fn vphp_wrap_v_find_after(ctx vphp.Context) {
 fn vphp_wrap_v_try_divide(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'a' },
-        vphp.PhpArgMeta{ index: 1, name: 'b' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
-    arg_1 := php_args.at(1).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
+    arg_1 := ctx.ex.v_arg[int](1)
     ctx.return().from_option[int](fn [arg_0, arg_1] () ?int {
         return v_try_divide(arg_0, arg_1)
     })
@@ -5769,14 +5671,9 @@ fn vphp_wrap_v_try_divide(ctx vphp.Context) {
 fn vphp_wrap_v_record_match(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-        vphp.PhpArgMeta{ index: 1, name: 'haystack' },
-        vphp.PhpArgMeta{ index: 2, name: 'needle' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.v_arg[string](2)
     ctx.return().from_option_void(fn [arg_0, arg_1, arg_2] () ? {
         v_record_match(arg_0, arg_1, arg_2)
     })
@@ -5851,10 +5748,7 @@ fn vphp_wrap_v_compiler_probe_named_sum(ctx vphp.Context) {
 fn vphp_wrap_v_compiler_probe_explicit_union(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := v_compiler_probe_explicit_union(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -5863,10 +5757,7 @@ fn vphp_wrap_v_compiler_probe_explicit_union(ctx vphp.Context) {
 fn vphp_wrap_v_compiler_probe_intersection(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := v_compiler_probe_intersection(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -5934,10 +5825,7 @@ fn vphp_wrap_v_typed_string_param(ctx vphp.Context) {
 fn vphp_wrap_v_typed_required_string_param(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'text' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := v_typed_required_string_param(arg_0)
     ctx.return().v[string](res)
 }
@@ -5946,36 +5834,29 @@ fn vphp_wrap_v_typed_required_string_param(ctx vphp.Context) {
 fn vphp_wrap_v_new_coach(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_new_coach(arg_0)
+    v_new_coach(ctx)
 }
 
 @[export: 'vphp_wrap_v_new_db']
 fn vphp_wrap_v_new_db(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_new_db(arg_0)
+    v_new_db(ctx)
 }
 
 @[export: 'vphp_wrap_v_check_res']
 fn vphp_wrap_v_check_res(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_check_res(arg_0)
+    v_check_res(ctx)
 }
 
 @[export: 'vphp_wrap_v_safe_divide']
 fn vphp_wrap_v_safe_divide(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'a' },
-        vphp.PhpArgMeta{ index: 1, name: 'b' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
-    arg_1 := php_args.at(1).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
+    arg_1 := ctx.ex.v_arg[int](1)
     ctx.return().from_result[int](fn [arg_0, arg_1] () !int {
         return v_safe_divide(arg_0, arg_1)!
     })
@@ -5985,10 +5866,7 @@ fn vphp_wrap_v_safe_divide(ctx vphp.Context) {
 fn vphp_wrap_v_capitalize(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'input' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     ctx.return().from_result[string](fn [arg_0] () !string {
         return v_capitalize(arg_0)!
     })
@@ -5998,12 +5876,8 @@ fn vphp_wrap_v_capitalize(ctx vphp.Context) {
 fn vphp_wrap_v_record_success(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-        vphp.PhpArgMeta{ index: 1, name: 'label' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     ctx.return().from_result_void(fn [arg_0, arg_1] () ! {
         v_record_success(arg_0, arg_1)!
     })
@@ -6027,24 +5901,21 @@ fn vphp_wrap_v_php_param_attr_api(ctx vphp.Context) {
 fn vphp_wrap_v_php_arg_attr_runtime_api(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_php_arg_attr_runtime_api(arg_0)
+    v_php_arg_attr_runtime_api(ctx)
 }
 
 @[export: 'vphp_wrap_v_analyze_fitness_data']
 fn vphp_wrap_v_analyze_fitness_data(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_analyze_fitness_data(arg_0)
+    v_analyze_fitness_data(ctx)
 }
 
 @[export: 'vphp_wrap_v_get_alerts']
 fn vphp_wrap_v_get_alerts(ctx vphp.Context) {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    arg_0 := ctx
-    v_get_alerts(arg_0)
+    v_get_alerts(ctx)
 }
 
 fn vphp_get_class_entry_by_v_name(v_name string) voidptr {
