@@ -74,7 +74,10 @@ pub fn (r &VSlimRequest) path_value() string {
 }
 
 pub fn (r &VSlimRequest) normalized_path() string {
-	return Path.normalize(r.path_value())
+	if r.raw_path.starts_with('/') && !r.raw_path.contains('?') {
+		return r.raw_path
+	}
+	return r.path_value()
 }
 
 @[vphp.PhpExportMethod(name: 'queryString')]
@@ -265,7 +268,7 @@ pub fn (r &VSlimRequest) multipart_body() map[string]string {
 
 @[vphp.PhpExportMethod(name: 'parseError')]
 pub fn (r &VSlimRequest) parse_error() string {
-	if !r.is_json_body() {
+	if r.body == '' || !r.is_json_body() {
 		return ''
 	}
 	body := r.body.trim_space()
@@ -313,43 +316,69 @@ pub fn (r &VSlimRequest) content_type() string {
 
 @[vphp.PhpExportMethod(name: 'requestId')]
 pub fn (r &VSlimRequest) request_id() string {
-	header_id := r.header('x-request-id')
+	request_id := r.request_id_from_fields()
+	if request_id != '' {
+		return request_id
+	}
+	return r.trace_query_values()['request_id'] or { '' }
+}
+
+fn (r &VSlimRequest) request_id_from_fields() string {
+	header_id := r.headers['x-request-id'] or { '' }
 	if header_id != '' {
 		return header_id
 	}
-	attr_id := r.attribute('request_id')
-	if attr_id != '' {
-		return attr_id
-	}
-	query_id := r.query('request_id')
-	if query_id != '' {
-		return query_id
-	}
-	return ''
+	return r.attributes['request_id'] or { '' }
 }
 
 @[vphp.PhpExportMethod(name: 'traceId')]
 pub fn (r &VSlimRequest) trace_id() string {
-	mut trace := r.header('x-vhttpd-trace-id')
+	_, trace := r.trace_ids()
+	return trace
+}
+
+fn (r &VSlimRequest) trace_id_from_headers() string {
+	trace := r.headers['x-vhttpd-trace-id'] or { '' }
 	if trace != '' {
 		return trace
 	}
-	trace = r.header('x-trace-id')
-	if trace != '' {
-		return trace
+	return r.headers['x-trace-id'] or { '' }
+}
+
+fn (r &VSlimRequest) trace_query_values() map[string]string {
+	raw_query := r.raw_query_string()
+	if r.has_stored_query(raw_query) {
+		return r.query
 	}
-	trace = r.query('trace_id')
-	if trace != '' {
-		return trace
+	return Query.parse(raw_query)
+}
+
+pub fn (r &VSlimRequest) trace_ids() (string, string) {
+	if r.headers.len == 0 && r.attributes.len == 0 && r.query.len == 0
+		&& !r.raw_path.contains('?') {
+		return '', ''
 	}
-	trace = r.attribute('trace_id')
-	if trace != '' {
-		return trace
+	mut request_id := r.request_id_from_fields()
+	mut trace_id := r.trace_id_from_headers()
+	if request_id == '' || trace_id == '' {
+		query := r.trace_query_values()
+		if request_id == '' {
+			request_id = query['request_id'] or { '' }
+		}
+		if trace_id == '' {
+			trace_id = query['trace_id'] or { '' }
+		}
 	}
-	return r.request_id()
+	if trace_id == '' {
+		trace_id = r.attributes['trace_id'] or { '' }
+	}
+	return request_id, if trace_id == '' { request_id } else { trace_id }
 }
 
 pub fn (r &VSlimRequest) effective_method() string {
+	if r.method == 'GET' || r.method == 'HEAD' {
+		return r.method
+	}
 	method := r.method.to_upper()
 	if method != 'POST' {
 		return method
@@ -491,14 +520,15 @@ fn (r &VSlimRequest) header_values() map[string]string {
 }
 
 fn (r &VSlimRequest) query_values() map[string]string {
-	raw_query_string := r.raw_query_string()
-	if raw_query_string != r.query_string {
-		return Query.parse(raw_query_string)
-	}
-	if r.query.len > 0 {
+	raw_query := r.raw_query_string()
+	if r.has_stored_query(raw_query) {
 		return snapshot_string_map(r.query)
 	}
-	return Query.parse(raw_query_string)
+	return Query.parse(raw_query)
+}
+
+fn (r &VSlimRequest) has_stored_query(raw_query string) bool {
+	return raw_query == r.query_string && r.query.len > 0
 }
 
 fn (r &VSlimRequest) input_values() map[string]string {
@@ -665,17 +695,22 @@ pub fn (mut target VSlimRequest) sync_from_snapshot(snapshot VSlimRequest) {
 }
 
 pub fn VSlimRequest.new(method string, raw_path string, body string) &VSlimRequest {
-	path, query_string := Path.normalize_target(raw_path)
-	mut req := &VSlimRequest{
-		method:       method.clone()
-		raw_path:     raw_path.clone()
-		path:         path.clone()
-		query_string: query_string.clone()
-		body:         body.clone()
+	target := raw_path.clone()
+	path, query_string := if target.starts_with('/') && !target.contains('?') {
+		target, ''
+	} else {
+		Path.normalize_target(target)
 	}
-	req.apply_defaults()
-	req.query = Query.parse(query_string)
-	return req
+	return &VSlimRequest{
+		method:           method.clone()
+		raw_path:         target
+		path:             path
+		query_string:     query_string
+		body:             body.clone()
+		scheme:           'http'
+		protocol_version: '1.1'
+		query:            Query.parse(query_string)
+	}
 }
 
 pub fn VSlimRequest.from_value(envelope vphp.PhpValue) &VSlimRequest {
@@ -735,11 +770,11 @@ pub fn VSlimRequest.from_value(envelope vphp.PhpValue) &VSlimRequest {
 }
 
 fn (r &VSlimRequest) effective_query_string() string {
-	raw_query_string := r.raw_query_string()
-	if raw_query_string != r.query_string {
-		return raw_query_string
-	}
-	if r.query.len > 0 {
+	return r.effective_query_string_for_raw(r.raw_query_string())
+}
+
+fn (r &VSlimRequest) effective_query_string_for_raw(raw_query_string string) string {
+	if r.has_stored_query(raw_query_string) {
 		return encode_query_map(r.query)
 	}
 	return raw_query_string

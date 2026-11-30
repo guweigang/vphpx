@@ -32,6 +32,46 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 	defer {
 		target.release()
 	}
+	if target.class_name() == 'VSlim\\Middleware\\AttributeHeader' {
+		mut native_object := target.as_object() or { return error('Middleware is not valid') }
+		defer { native_object.release() }
+		if native := native_object.to_v_object[middlewarex.NativeAttributeHeader]() {
+			mut request_object := payload.as_object() or { return error('Request is not valid') }
+			defer { request_object.release() }
+			if request := request_object.to_v_object[httpx.VSlimPsr7ServerRequest]() {
+				mut attr_name := vphp.PhpValue.string(native.attribute_name)
+				mut attr_value := vphp.PhpValue.string(native.attribute_value)
+				defer {
+					attr_name.release()
+					attr_value.release()
+				}
+				updated := request.with_attribute(attr_name, attr_value)
+				mut updated_value := vphp.bind_owned_object_value[httpx.VSlimPsr7ServerRequest](updated)
+				defer { updated_value.release() }
+				mut writable_chain := unsafe { &middlewarex.MiddlewareChain(chain) }
+				// with_attribute already produced an isolated native request. Avoid
+				// cloning it a second time when route attributes are still correct.
+				mut raw := if chain.request_ctx.route_params.len == 0
+					|| updated.attributes_payload().detached_contains_string_pairs(chain.request_ctx.route_params) {
+					writable_chain.dispatch_pre_normalized(updated_value)!
+				} else {
+					writable_chain.dispatch(updated_value)!
+				}
+				defer { raw.release() }
+				response, ok := httpx.VSlimPsr7Response.from_route_result(raw, chain.request_ctx.response_import)
+				if !ok {
+					return error('Middleware must return a response')
+				}
+				mut header_name := vphp.PhpValue.string(native.header_name)
+				mut header_value := vphp.PhpValue.string(native.header_value)
+				defer {
+					header_name.release()
+					header_value.release()
+				}
+				return response.with_header(header_name, header_value).build_psr7_response_value()
+			}
+		}
+	}
 	app.bind_route_target_if_supported(target)
 	if middlewarex.is_phase_middleware_target(target, explicit_method) {
 		// dispatch() already normalized native requests and applied route parameters.
@@ -124,6 +164,9 @@ fn (app &VSlimApp) dispatch_after_phase_middleware_psr(ctx middlewarex.PipelineR
 }
 
 fn (app &VSlimApp) apply_after_middlewares(ctx middlewarex.PipelineRequestContext, initial httpx.VSlimResponse) httpx.VSlimResponse {
+	if app.after_middlewares.len == 0 && !app.group_after_middle.has_matching(ctx.path) {
+		return initial.normalize_owned_facade()
+	}
 	if loggerx.cli_debug_active() {
 		loggerx.cli_debug_log('after.input vslim status=${initial.status} body_len=${initial.body.len}')
 	}

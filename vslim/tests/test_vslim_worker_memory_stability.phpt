@@ -10,8 +10,9 @@ if (!is_file($root . '/php/package/bin/vphp-worker')) die('skip vhttpd PHP worke
 --FILE--
 <?php
 require_once __DIR__ . '/worker_wire_fixture.php';
-foreach ([0, 3] as $layers) {
+foreach ([[0, false], [3, false], [3, true]] as [$layers, $native]) {
     putenv('VSLIM_TEST_MEMORY_LAYERS=' . $layers);
+    putenv('VSLIM_TEST_MEMORY_NATIVE=' . ($native ? '1' : '0'));
     $worker = new WorkerWireFixture(__DIR__ . '/fixtures/vslim_worker_memory_app.php');
     $request = ['method' => 'GET', 'path' => '/work/42', 'body' => '', 'headers' => ['x-trace-id' => 'memory-test']];
     for ($i = 0; $i < 1200; $i++) {
@@ -25,10 +26,12 @@ foreach ([0, 3] as $layers) {
     if ($baseline['pid'] !== $after['pid']) throw new RuntimeException('Worker process changed');
     if ($after['php'] - $baseline['php'] > 256 * 1024) throw new RuntimeException('Persistent worker retained PHP heap');
     $worker->close();
-    echo "stable:$layers\n";
+    echo $native ? "stable:native\n" : "stable:$layers\n";
 }
 putenv('VSLIM_TEST_MEMORY_LAYERS');
+putenv('VSLIM_TEST_MEMORY_NATIVE');
 ?>
 --EXPECT--
 stable:0
 stable:3
+stable:native

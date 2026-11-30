@@ -104,16 +104,18 @@ pub fn vphp_wrap_vslim_task_channel_get_iterator(ptr voidptr, ctx vphp.Context) 
         return recv.get_iterator()!
     })
 }
+const vslim_task_channel_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_task_channel_get_prop,
+    write_handler: vslim_task_channel_set_prop,
+    sync_handler: vslim_task_channel_sync_props,
+    new_raw: vslim_task_channel_new_raw,
+    cleanup_raw: vslim_task_channel_cleanup_raw,
+    free_raw: vslim_task_channel_free_raw
+)
+
 @[export: 'vslim_task_channel_handlers']
 pub fn vslim_task_channel_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_task_channel_get_prop,
-        write_handler: vslim_task_channel_set_prop,
-        sync_handler: vslim_task_channel_sync_props,
-        new_raw: vslim_task_channel_new_raw,
-        cleanup_raw: vslim_task_channel_cleanup_raw,
-        free_raw: vslim_task_channel_free_raw
-    )
+    return vslim_task_channel_class_handlers
 }
 pub fn VSlimTaskChannel.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__taskchannel_ce)
@@ -492,16 +494,18 @@ pub fn vphp_wrap_vslim_task_sleep(ctx vphp.Context)  {
         VSlimTask.sleep(arg_0)!
     })
 }
+const vslim_task_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_task_get_prop,
+    write_handler: vslim_task_set_prop,
+    sync_handler: vslim_task_sync_props,
+    new_raw: vslim_task_new_raw,
+    cleanup_raw: vslim_task_cleanup_raw,
+    free_raw: vslim_task_free_raw
+)
+
 @[export: 'vslim_task_handlers']
 pub fn vslim_task_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_task_get_prop,
-        write_handler: vslim_task_set_prop,
-        sync_handler: vslim_task_sync_props,
-        new_raw: vslim_task_new_raw,
-        cleanup_raw: vslim_task_cleanup_raw,
-        free_raw: vslim_task_free_raw
-    )
+    return vslim_task_class_handlers
 }
 pub fn VSlimTask.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__task_ce)
@@ -583,16 +587,18 @@ pub fn vslim_task_cancelled_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const vslim_task_cancelled_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_task_cancelled_exception_get_prop,
+    write_handler: vslim_task_cancelled_exception_set_prop,
+    sync_handler: vslim_task_cancelled_exception_sync_props,
+    new_raw: vslim_task_cancelled_exception_new_raw,
+    cleanup_raw: vslim_task_cancelled_exception_cleanup_raw,
+    free_raw: vslim_task_cancelled_exception_free_raw
+)
+
 @[export: 'vslim_task_cancelled_exception_handlers']
 pub fn vslim_task_cancelled_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_task_cancelled_exception_get_prop,
-        write_handler: vslim_task_cancelled_exception_set_prop,
-        sync_handler: vslim_task_cancelled_exception_sync_props,
-        new_raw: vslim_task_cancelled_exception_new_raw,
-        cleanup_raw: vslim_task_cancelled_exception_cleanup_raw,
-        free_raw: vslim_task_cancelled_exception_free_raw
-    )
+    return vslim_task_cancelled_exception_class_handlers
 }
 pub fn VSlimTaskCancelledException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__taskcancelledexception_ce)
@@ -674,16 +680,18 @@ pub fn vslim_task_timeout_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const vslim_task_timeout_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_task_timeout_exception_get_prop,
+    write_handler: vslim_task_timeout_exception_set_prop,
+    sync_handler: vslim_task_timeout_exception_sync_props,
+    new_raw: vslim_task_timeout_exception_new_raw,
+    cleanup_raw: vslim_task_timeout_exception_cleanup_raw,
+    free_raw: vslim_task_timeout_exception_free_raw
+)
+
 @[export: 'vslim_task_timeout_exception_handlers']
 pub fn vslim_task_timeout_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_task_timeout_exception_get_prop,
-        write_handler: vslim_task_timeout_exception_set_prop,
-        sync_handler: vslim_task_timeout_exception_sync_props,
-        new_raw: vslim_task_timeout_exception_new_raw,
-        cleanup_raw: vslim_task_timeout_exception_cleanup_raw,
-        free_raw: vslim_task_timeout_exception_free_raw
-    )
+    return vslim_task_timeout_exception_class_handlers
 }
 pub fn VSlimTaskTimeoutException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__tasktimeoutexception_ce)
@@ -805,16 +813,18 @@ pub fn vphp_wrap_vslim_task_handle_cancel(ptr voidptr, ctx vphp.Context)  {
         return recv.cancel(arg_0)!
     })
 }
+const vslim_task_handle_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_task_handle_get_prop,
+    write_handler: vslim_task_handle_set_prop,
+    sync_handler: vslim_task_handle_sync_props,
+    new_raw: vslim_task_handle_new_raw,
+    cleanup_raw: vslim_task_handle_cleanup_raw,
+    free_raw: vslim_task_handle_free_raw
+)
+
 @[export: 'vslim_task_handle_handlers']
 pub fn vslim_task_handle_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_task_handle_get_prop,
-        write_handler: vslim_task_handle_set_prop,
-        sync_handler: vslim_task_handle_sync_props,
-        new_raw: vslim_task_handle_new_raw,
-        cleanup_raw: vslim_task_handle_cleanup_raw,
-        free_raw: vslim_task_handle_free_raw
-    )
+    return vslim_task_handle_class_handlers
 }
 pub fn VSlimTaskHandle.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__taskhandle_ce)

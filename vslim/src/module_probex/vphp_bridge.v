@@ -668,10 +668,7 @@ pub fn vphp_wrap_vslim_php_signature_probe_accept_datetime_interface(ptr voidptr
     mut recv := unsafe { &VSlimPhpSignatureProbe(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'expiration' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.accept_datetime_interface(arg_0)
     ctx.return().v[bool](res)
 }
@@ -858,16 +855,18 @@ pub fn vphp_wrap_vslim_php_signature_probe_fresh_provider_from_or_block_alias(pt
     res := recv.fresh_provider_from_or_block_alias()
     return voidptr(res)
 }
+const vslim_php_signature_probe_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_php_signature_probe_get_prop,
+    write_handler: vslim_php_signature_probe_set_prop,
+    sync_handler: vslim_php_signature_probe_sync_props,
+    new_raw: vslim_php_signature_probe_new_raw,
+    cleanup_raw: vslim_php_signature_probe_cleanup_raw,
+    free_raw: vslim_php_signature_probe_free_raw
+)
+
 @[export: 'vslim_php_signature_probe_handlers']
 pub fn vslim_php_signature_probe_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_php_signature_probe_get_prop,
-        write_handler: vslim_php_signature_probe_set_prop,
-        sync_handler: vslim_php_signature_probe_sync_props,
-        new_raw: vslim_php_signature_probe_new_raw,
-        cleanup_raw: vslim_php_signature_probe_cleanup_raw,
-        free_raw: vslim_php_signature_probe_free_raw
-    )
+    return vslim_php_signature_probe_class_handlers
 }
 pub fn VSlimPhpSignatureProbe.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__dev__phpsignatureprobe_ce)
@@ -959,23 +958,22 @@ pub fn vphp_wrap_vslim_debug_object_probe_probe(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_debug_object_probe_psr7_lifecycle_counters(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'rounds' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := VSlimDebugObjectProbe.psr7_lifecycle_counters(arg_0)
     ctx.return().v[string](res)
 }
+const vslim_debug_object_probe_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_debug_object_probe_get_prop,
+    write_handler: vslim_debug_object_probe_set_prop,
+    sync_handler: vslim_debug_object_probe_sync_props,
+    new_raw: vslim_debug_object_probe_new_raw,
+    cleanup_raw: vslim_debug_object_probe_cleanup_raw,
+    free_raw: vslim_debug_object_probe_free_raw
+)
+
 @[export: 'vslim_debug_object_probe_handlers']
 pub fn vslim_debug_object_probe_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_debug_object_probe_get_prop,
-        write_handler: vslim_debug_object_probe_set_prop,
-        sync_handler: vslim_debug_object_probe_sync_props,
-        new_raw: vslim_debug_object_probe_new_raw,
-        cleanup_raw: vslim_debug_object_probe_cleanup_raw,
-        free_raw: vslim_debug_object_probe_free_raw
-    )
+    return vslim_debug_object_probe_class_handlers
 }
 pub fn VSlimDebugObjectProbe.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__debug__objectprobe_ce)
@@ -1081,17 +1079,19 @@ pub fn vslim_clone_response_probe_sync_props(ptr voidptr, zv &C.zval) {
         vphp.PhpObjectPropertyHandler.sync_property(out, 'status', obj.VSlimPsr7Response.status)
     }
 }
+const vslim_clone_response_probe_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_clone_response_probe_get_prop,
+    write_handler: vslim_clone_response_probe_set_prop,
+    sync_handler: vslim_clone_response_probe_sync_props,
+    new_raw: vslim_clone_response_probe_new_raw,
+    cleanup_raw: vslim_clone_response_probe_cleanup_raw,
+    free_raw: vslim_clone_response_probe_free_raw,
+    init_php_state: vslim_clone_response_probe_init_php_state
+)
+
 @[export: 'vslim_clone_response_probe_handlers']
 pub fn vslim_clone_response_probe_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_clone_response_probe_get_prop,
-        write_handler: vslim_clone_response_probe_set_prop,
-        sync_handler: vslim_clone_response_probe_sync_props,
-        new_raw: vslim_clone_response_probe_new_raw,
-        cleanup_raw: vslim_clone_response_probe_cleanup_raw,
-        free_raw: vslim_clone_response_probe_free_raw,
-        init_php_state: vslim_clone_response_probe_init_php_state
-    )
+    return vslim_clone_response_probe_class_handlers
 }
 fn vslim_clone_response_probe_init_php_state(ptr voidptr) {
     unsafe {
@@ -1276,16 +1276,18 @@ pub fn vphp_wrap_vslim_serializable_uri_probe_unserialize_probe_state(ptr voidpt
     }
     recv.unserialize_probe_state(arg_0)
 }
+const vslim_serializable_uri_probe_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_serializable_uri_probe_get_prop,
+    write_handler: vslim_serializable_uri_probe_set_prop,
+    sync_handler: vslim_serializable_uri_probe_sync_props,
+    new_raw: vslim_serializable_uri_probe_new_raw,
+    cleanup_raw: vslim_serializable_uri_probe_cleanup_raw,
+    free_raw: vslim_serializable_uri_probe_free_raw
+)
+
 @[export: 'vslim_serializable_uri_probe_handlers']
 pub fn vslim_serializable_uri_probe_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_serializable_uri_probe_get_prop,
-        write_handler: vslim_serializable_uri_probe_set_prop,
-        sync_handler: vslim_serializable_uri_probe_sync_props,
-        new_raw: vslim_serializable_uri_probe_new_raw,
-        cleanup_raw: vslim_serializable_uri_probe_cleanup_raw,
-        free_raw: vslim_serializable_uri_probe_free_raw
-    )
+    return vslim_serializable_uri_probe_class_handlers
 }
 pub fn VSlimSerializableUriProbe.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__dev__serializableuriprobe_ce)

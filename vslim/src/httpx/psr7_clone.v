@@ -24,14 +24,11 @@ pub fn (r &VSlimPsr7Request) uri_or_default() &VSlimPsr7Uri {
 }
 
 pub fn (r &VSlimPsr7ServerRequest) body_or_empty() &VSlimPsr7Stream {
-	return psr7_body_stream(r, r.body_ref, r.body_pending)
+	return psr7_body_stream(r, r.body_reference(), r.body_pending)
 }
 
 pub fn (r &VSlimPsr7ServerRequest) uri_or_default() &VSlimPsr7Uri {
-	if r.uri_ref != unsafe { nil } {
-		return r.uri_ref
-	}
-	return VSlimPsr7Uri.from_string('/')
+	return r.get_uri()
 }
 
 pub fn (r &VSlimPsr7Response) clone_with(protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, status int, reason_phrase string) &VSlimPsr7Response {
@@ -89,15 +86,15 @@ fn copy_request_into(mut target VSlimPsr7Request, method string, request_target 
 pub fn (r &VSlimPsr7ServerRequest) clone_with(method string, request_target string, protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, uri &VSlimPsr7Uri, server_params_ref vphp.PhpArray, cookie_params_ref vphp.PhpArray, query_params_ref vphp.PhpArray, uploaded_files_ref vphp.PhpArray, parsed_body_ref vphp.PhpValue, attributes_ref vphp.PhpValue) &VSlimPsr7ServerRequest {
 	return r.clone_with_owned_attrs(method, request_target, protocol_version,
 		headers, header_names, body, uri, server_params_ref, cookie_params_ref, query_params_ref,
-		uploaded_files_ref, parsed_body_ref, clone_assoc_payload_value(attributes_ref))
+		uploaded_files_ref, parsed_body_ref, clone_assoc_payload_value(attributes_ref), false)
 }
 
 // The new request takes ownership of owned_attrs.
-fn (r &VSlimPsr7ServerRequest) clone_with_owned_attrs(method string, request_target string, protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, uri &VSlimPsr7Uri, server_params_ref vphp.PhpArray, cookie_params_ref vphp.PhpArray, query_params_ref vphp.PhpArray, uploaded_files_ref vphp.PhpArray, parsed_body_ref vphp.PhpValue, owned_attrs vphp.PhpValue) &VSlimPsr7ServerRequest {
+fn (r &VSlimPsr7ServerRequest) clone_with_owned_attrs(method string, request_target string, protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, uri &VSlimPsr7Uri, server_params_ref vphp.PhpArray, cookie_params_ref vphp.PhpArray, query_params_ref vphp.PhpArray, uploaded_files_ref vphp.PhpArray, parsed_body_ref vphp.PhpValue, owned_attrs vphp.PhpValue, share_headers bool) &VSlimPsr7ServerRequest {
 	mut out := &VSlimPsr7ServerRequest{}
 	copy_server_request_into(mut out, method, request_target, normalize_protocol_version(protocol_version),
 		headers, header_names, body, uri, server_params_ref, cookie_params_ref, query_params_ref,
-		uploaded_files_ref, parsed_body_ref, owned_attrs)
+		uploaded_files_ref, parsed_body_ref, owned_attrs, share_headers)
 	if body == r.body_ref {
 		out.body_pending = copy_psr7_body(r, r.body_pending)
 	}
@@ -106,19 +103,26 @@ fn (r &VSlimPsr7ServerRequest) clone_with_owned_attrs(method string, request_tar
 
 pub fn (r &VSlimPsr7ServerRequest) clone_into(mut target VSlimPsr7ServerRequest) {
 	copy_server_request_into(mut target, r.method, r.request_target, r.protocol_version,
-		r.headers, r.header_names, r.body_ref, r.uri_or_default(), r.server_params_ref,
+		r.headers, r.header_names, r.body_reference(), r.uri_or_default(), r.server_params_ref,
 		r.cookie_params_ref, r.query_params_ref, r.uploaded_files_ref, r.parsed_body_ref,
-		clone_assoc_payload_value(r.attributes_ref))
-	target.body_pending = clone_psr7_body(r, r.body_ref, r.body_pending)
+		clone_assoc_payload_value(r.attributes_payload()), false)
+	target.body_pending = clone_psr7_body(r, r.body_reference(), r.body_pending)
 }
 
-fn copy_server_request_into(mut target VSlimPsr7ServerRequest, method string, request_target string, protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, uri &VSlimPsr7Uri, server_params_ref vphp.PhpArray, cookie_params_ref vphp.PhpArray, query_params_ref vphp.PhpArray, uploaded_files_ref vphp.PhpArray, parsed_body_ref vphp.PhpValue, owned_attrs vphp.PhpValue) {
+fn copy_server_request_into(mut target VSlimPsr7ServerRequest, method string, request_target string, protocol_version string, headers map[string][]string, header_names map[string]string, body &VSlimPsr7Stream, uri &VSlimPsr7Uri, server_params_ref vphp.PhpArray, cookie_params_ref vphp.PhpArray, query_params_ref vphp.PhpArray, uploaded_files_ref vphp.PhpArray, parsed_body_ref vphp.PhpValue, owned_attrs vphp.PhpValue, share_headers bool) {
 	target.method = method.clone()
 	target.request_target = request_target.clone()
 	target.protocol_version = protocol_version.clone()
-	target.headers = clone_header_values(headers)
-	target.header_names = clone_header_names(header_names)
+	if share_headers {
+		// Attribute updates never mutate header maps; header operations copy before writing.
+		target.headers = headers
+		target.header_names = header_names
+	} else {
+		target.headers = clone_header_values(headers)
+		target.header_names = clone_header_names(header_names)
+	}
 	target.body_ref = body
+	target.deferred_body = none
 	target.uri_ref = uri.clone_or_default()
 	target.server_params_ref = clone_assoc_payload_ref(server_params_ref)
 	target.cookie_params_ref = clone_assoc_payload_ref(cookie_params_ref)
@@ -126,6 +130,7 @@ fn copy_server_request_into(mut target VSlimPsr7ServerRequest, method string, re
 	target.uploaded_files_ref = clone_assoc_payload_ref(uploaded_files_ref)
 	target.parsed_body_ref = clone_parsed_body_ref(parsed_body_ref)
 	target.attributes_ref = owned_attrs
+	target.deferred_attributes = none
 }
 
 pub fn (stream &VSlimPsr7Stream) clone_or_empty() &VSlimPsr7Stream {

@@ -13,6 +13,9 @@ pub fn validate_header_name_or_throw(name string) ?string {
 }
 
 pub fn normalize_method(method string) string {
+	if method == 'GET' {
+		return method
+	}
 	trimmed := method.trim_space()
 	return if trimmed == '' { 'GET' } else { trimmed }
 }

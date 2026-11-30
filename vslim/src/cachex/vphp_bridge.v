@@ -63,16 +63,18 @@ pub fn vslim_psr16_cache_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const vslim_psr16_cache_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr16_cache_exception_get_prop,
+    write_handler: vslim_psr16_cache_exception_set_prop,
+    sync_handler: vslim_psr16_cache_exception_sync_props,
+    new_raw: vslim_psr16_cache_exception_new_raw,
+    cleanup_raw: vslim_psr16_cache_exception_cleanup_raw,
+    free_raw: vslim_psr16_cache_exception_free_raw
+)
+
 @[export: 'vslim_psr16_cache_exception_handlers']
 pub fn vslim_psr16_cache_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr16_cache_exception_get_prop,
-        write_handler: vslim_psr16_cache_exception_set_prop,
-        sync_handler: vslim_psr16_cache_exception_sync_props,
-        new_raw: vslim_psr16_cache_exception_new_raw,
-        cleanup_raw: vslim_psr16_cache_exception_cleanup_raw,
-        free_raw: vslim_psr16_cache_exception_free_raw
-    )
+    return vslim_psr16_cache_exception_class_handlers
 }
 pub fn VSlimPsr16CacheException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr16__cacheexception_ce)
@@ -154,16 +156,18 @@ pub fn vslim_psr16_invalid_argument_exception_sync_props(ptr voidptr, zv &C.zval
     _ = ptr
     _ = zv
 }
+const vslim_psr16_invalid_argument_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr16_invalid_argument_exception_get_prop,
+    write_handler: vslim_psr16_invalid_argument_exception_set_prop,
+    sync_handler: vslim_psr16_invalid_argument_exception_sync_props,
+    new_raw: vslim_psr16_invalid_argument_exception_new_raw,
+    cleanup_raw: vslim_psr16_invalid_argument_exception_cleanup_raw,
+    free_raw: vslim_psr16_invalid_argument_exception_free_raw
+)
+
 @[export: 'vslim_psr16_invalid_argument_exception_handlers']
 pub fn vslim_psr16_invalid_argument_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr16_invalid_argument_exception_get_prop,
-        write_handler: vslim_psr16_invalid_argument_exception_set_prop,
-        sync_handler: vslim_psr16_invalid_argument_exception_sync_props,
-        new_raw: vslim_psr16_invalid_argument_exception_new_raw,
-        cleanup_raw: vslim_psr16_invalid_argument_exception_cleanup_raw,
-        free_raw: vslim_psr16_invalid_argument_exception_free_raw
-    )
+    return vslim_psr16_invalid_argument_exception_class_handlers
 }
 pub fn VSlimPsr16InvalidArgumentException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr16__invalidargumentexception_ce)
@@ -250,10 +254,7 @@ pub fn vphp_wrap_vslim_psr16_cache_set_namespace(ptr voidptr, ctx vphp.Context) 
     mut recv := unsafe { &VSlimPsr16Cache(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_namespace(arg_0)
     return voidptr(res)
 }
@@ -270,10 +271,7 @@ pub fn vphp_wrap_vslim_psr16_cache_set_default_ttl_seconds(ptr voidptr, ctx vphp
     mut recv := unsafe { &VSlimPsr16Cache(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'seconds' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_default_ttl_seconds(arg_0)
     return voidptr(res)
 }
@@ -313,12 +311,8 @@ pub fn vphp_wrap_vslim_psr16_cache_get(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimPsr16Cache(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'defaultValue' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := if php_args.has(1) { ?vphp.PhpValue(php_args.at(1).value) } else { none }
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value_opt(1)
     res := recv.get(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -327,14 +321,9 @@ pub fn vphp_wrap_vslim_psr16_cache_set(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimPsr16Cache(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-        vphp.PhpArgMeta{ index: 2, name: 'ttl' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := if php_args.has(2) { ?vphp.PhpValue(php_args.at(2).value) } else { none }
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.arg_value_opt(2)
     res := recv.set(arg_0, arg_1, arg_2)
     ctx.return().v[bool](res)
 }
@@ -343,10 +332,7 @@ pub fn vphp_wrap_vslim_psr16_cache_delete(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimPsr16Cache(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.delete(arg_0)
     ctx.return().v[bool](res)
 }
@@ -412,23 +398,22 @@ pub fn vphp_wrap_vslim_psr16_cache_has(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimPsr16Cache(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has(arg_0)
     ctx.return().v[bool](res)
 }
+const vslim_psr16_cache_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr16_cache_get_prop,
+    write_handler: vslim_psr16_cache_set_prop,
+    sync_handler: vslim_psr16_cache_sync_props,
+    new_raw: vslim_psr16_cache_new_raw,
+    cleanup_raw: vslim_psr16_cache_cleanup_raw,
+    free_raw: vslim_psr16_cache_free_raw
+)
+
 @[export: 'vslim_psr16_cache_handlers']
 pub fn vslim_psr16_cache_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr16_cache_get_prop,
-        write_handler: vslim_psr16_cache_set_prop,
-        sync_handler: vslim_psr16_cache_sync_props,
-        new_raw: vslim_psr16_cache_new_raw,
-        cleanup_raw: vslim_psr16_cache_cleanup_raw,
-        free_raw: vslim_psr16_cache_free_raw
-    )
+    return vslim_psr16_cache_class_handlers
 }
 pub fn VSlimPsr16Cache.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr16__cache_ce)
@@ -510,16 +495,18 @@ pub fn vslim_psr6_cache_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const vslim_psr6_cache_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr6_cache_exception_get_prop,
+    write_handler: vslim_psr6_cache_exception_set_prop,
+    sync_handler: vslim_psr6_cache_exception_sync_props,
+    new_raw: vslim_psr6_cache_exception_new_raw,
+    cleanup_raw: vslim_psr6_cache_exception_cleanup_raw,
+    free_raw: vslim_psr6_cache_exception_free_raw
+)
+
 @[export: 'vslim_psr6_cache_exception_handlers']
 pub fn vslim_psr6_cache_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr6_cache_exception_get_prop,
-        write_handler: vslim_psr6_cache_exception_set_prop,
-        sync_handler: vslim_psr6_cache_exception_sync_props,
-        new_raw: vslim_psr6_cache_exception_new_raw,
-        cleanup_raw: vslim_psr6_cache_exception_cleanup_raw,
-        free_raw: vslim_psr6_cache_exception_free_raw
-    )
+    return vslim_psr6_cache_exception_class_handlers
 }
 pub fn VSlimPsr6CacheException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr6__cacheexception_ce)
@@ -601,16 +588,18 @@ pub fn vslim_psr6_invalid_argument_exception_sync_props(ptr voidptr, zv &C.zval)
     _ = ptr
     _ = zv
 }
+const vslim_psr6_invalid_argument_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr6_invalid_argument_exception_get_prop,
+    write_handler: vslim_psr6_invalid_argument_exception_set_prop,
+    sync_handler: vslim_psr6_invalid_argument_exception_sync_props,
+    new_raw: vslim_psr6_invalid_argument_exception_new_raw,
+    cleanup_raw: vslim_psr6_invalid_argument_exception_cleanup_raw,
+    free_raw: vslim_psr6_invalid_argument_exception_free_raw
+)
+
 @[export: 'vslim_psr6_invalid_argument_exception_handlers']
 pub fn vslim_psr6_invalid_argument_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr6_invalid_argument_exception_get_prop,
-        write_handler: vslim_psr6_invalid_argument_exception_set_prop,
-        sync_handler: vslim_psr6_invalid_argument_exception_sync_props,
-        new_raw: vslim_psr6_invalid_argument_exception_new_raw,
-        cleanup_raw: vslim_psr6_invalid_argument_exception_cleanup_raw,
-        free_raw: vslim_psr6_invalid_argument_exception_free_raw
-    )
+    return vslim_psr6_invalid_argument_exception_class_handlers
 }
 pub fn VSlimPsr6InvalidArgumentException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr6__invalidargumentexception_ce)
@@ -713,10 +702,7 @@ pub fn vphp_wrap_vslim_psr6_cache_item_set(ptr voidptr, ctx vphp.Context) voidpt
     mut recv := unsafe { &VSlimPsr6CacheItem(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set(arg_0)
     return voidptr(res)
 }
@@ -737,23 +723,22 @@ pub fn vphp_wrap_vslim_psr6_cache_item_expires_after(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimPsr6CacheItem(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'timeValue' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.expires_after(arg_0)
     return voidptr(res)
 }
+const vslim_psr6_cache_item_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr6_cache_item_get_prop,
+    write_handler: vslim_psr6_cache_item_set_prop,
+    sync_handler: vslim_psr6_cache_item_sync_props,
+    new_raw: vslim_psr6_cache_item_new_raw,
+    cleanup_raw: vslim_psr6_cache_item_cleanup_raw,
+    free_raw: vslim_psr6_cache_item_free_raw
+)
+
 @[export: 'vslim_psr6_cache_item_handlers']
 pub fn vslim_psr6_cache_item_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr6_cache_item_get_prop,
-        write_handler: vslim_psr6_cache_item_set_prop,
-        sync_handler: vslim_psr6_cache_item_sync_props,
-        new_raw: vslim_psr6_cache_item_new_raw,
-        cleanup_raw: vslim_psr6_cache_item_cleanup_raw,
-        free_raw: vslim_psr6_cache_item_free_raw
-    )
+    return vslim_psr6_cache_item_class_handlers
 }
 pub fn VSlimPsr6CacheItem.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr6__cacheitem_ce)
@@ -840,10 +825,7 @@ pub fn vphp_wrap_vslim_psr6_cache_item_pool_set_namespace(ptr voidptr, ctx vphp.
     mut recv := unsafe { &VSlimPsr6CacheItemPool(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_namespace(arg_0)
     return voidptr(res)
 }
@@ -860,10 +842,7 @@ pub fn vphp_wrap_vslim_psr6_cache_item_pool_set_default_ttl_seconds(ptr voidptr,
     mut recv := unsafe { &VSlimPsr6CacheItemPool(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'seconds' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_default_ttl_seconds(arg_0)
     return voidptr(res)
 }
@@ -903,10 +882,7 @@ pub fn vphp_wrap_vslim_psr6_cache_item_pool_get_item(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimPsr6CacheItemPool(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.get_item(arg_0)
     return voidptr(res)
 }
@@ -929,10 +905,7 @@ pub fn vphp_wrap_vslim_psr6_cache_item_pool_has_item(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimPsr6CacheItemPool(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_item(arg_0)
     ctx.return().v[bool](res)
 }
@@ -949,10 +922,7 @@ pub fn vphp_wrap_vslim_psr6_cache_item_pool_delete_item(ptr voidptr, ctx vphp.Co
     mut recv := unsafe { &VSlimPsr6CacheItemPool(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.delete_item(arg_0)
     ctx.return().v[bool](res)
 }
@@ -1009,16 +979,18 @@ pub fn vphp_wrap_vslim_psr6_cache_item_pool_commit(ptr voidptr, ctx vphp.Context
     res := recv.commit()
     ctx.return().v[bool](res)
 }
+const vslim_psr6_cache_item_pool_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr6_cache_item_pool_get_prop,
+    write_handler: vslim_psr6_cache_item_pool_set_prop,
+    sync_handler: vslim_psr6_cache_item_pool_sync_props,
+    new_raw: vslim_psr6_cache_item_pool_new_raw,
+    cleanup_raw: vslim_psr6_cache_item_pool_cleanup_raw,
+    free_raw: vslim_psr6_cache_item_pool_free_raw
+)
+
 @[export: 'vslim_psr6_cache_item_pool_handlers']
 pub fn vslim_psr6_cache_item_pool_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr6_cache_item_pool_get_prop,
-        write_handler: vslim_psr6_cache_item_pool_set_prop,
-        sync_handler: vslim_psr6_cache_item_pool_sync_props,
-        new_raw: vslim_psr6_cache_item_pool_new_raw,
-        cleanup_raw: vslim_psr6_cache_item_pool_cleanup_raw,
-        free_raw: vslim_psr6_cache_item_pool_free_raw
-    )
+    return vslim_psr6_cache_item_pool_class_handlers
 }
 pub fn VSlimPsr6CacheItemPool.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr6__cacheitempool_ce)

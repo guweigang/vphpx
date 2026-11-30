@@ -9,17 +9,17 @@ import vphp
 
 const worker_response_import = httpx.Psr7ResponseImportOptions{ defer_body: true }
 
-fn (app &VSlimApp) dispatch_request_with_params(req &httpx.VSlimRequest, trace_on bool, trace_base i64) (httpx.VSlimResponse, map[string]string, &httpx.VSlimRequest) {
+fn (app &VSlimApp) dispatch_request_with_params(req &httpx.VSlimRequest, trace_on bool, trace_base i64, sync_request bool) (httpx.VSlimResponse, map[string]string, &httpx.VSlimRequest) {
 	if app.routes.len > 0 {
 		if trace_on {
 			app.trace_mem_log(req, 'dispatch.routes.begin', trace_base)
 		}
-		res, params, effective_req, ok := app.dispatch_routes_with_params(req, trace_on, trace_base)
+		res, params, effective_req, ok := app.dispatch_routes_with_params(req, trace_on, trace_base, sync_request)
 		if trace_on {
 			app.trace_mem_log(req, 'dispatch.routes.end', trace_base)
 		}
 		if ok {
-			return res.snapshot(), httpx.snapshot_string_map(params), effective_req.boxed_snapshot()
+			return res, params, effective_req
 		}
 	}
 	path := req.normalized_path()
@@ -31,7 +31,7 @@ fn (app &VSlimApp) dispatch_request_with_params(req &httpx.VSlimRequest, trace_o
 			route_params: map[string]string{}
 		}
 		res, snapshot := app.finalize_response_with_snapshot(ctx, result.response_ref)
-		return res.snapshot(), map[string]string{}, snapshot.boxed_snapshot()
+		return res, map[string]string{}, snapshot
 	}
 	if app.use_demo {
 		if trace_on {
@@ -156,8 +156,13 @@ fn route_dispatch_resolution(result middlewarex.PipelineDispatchResult, route_pa
 fn (app &VSlimApp) resolve_route_dispatch(req &httpx.VSlimRequest, source_payload vphp.PhpValue, trace_on bool, trace_base i64, options httpx.Psr7ResponseImportOptions) routex.RouteDispatchResolution {
 	method := req.effective_method()
 	path := req.normalized_path()
-	dispatch_req := req.with_method_snapshot(method)
 	resolved_route := app.route_index.resolve(app.routes, method, path)
+	return app.resolve_route_dispatch_match(req, source_payload, method, path, resolved_route,
+		trace_on, trace_base, options)
+}
+
+fn (app &VSlimApp) resolve_route_dispatch_match(req &httpx.VSlimRequest, source_payload vphp.PhpValue, method string, path string, resolved_route routex.RouteDispatchMatch, trace_on bool, trace_base i64, options httpx.Psr7ResponseImportOptions) routex.RouteDispatchResolution {
+	dispatch_req := req.with_method_snapshot(method)
 	match resolved_route.kind {
 		.matched {
 			if trace_on {
@@ -226,10 +231,13 @@ fn (app &VSlimApp) dispatch_route_match(path string, initial_payload vphp.PhpVal
 	route := matched.route
 	mut plan := middlewarex.RawDispatchPlan{
 		route_params:             httpx.snapshot_string_map(params)
-		route_handler:            app.registration_value(.routes, matched.index, route.handler_ref).owned()
+		route_handler:            app.route_registration(matched.index, route.handler_ref).owned()
 		resource_action:          route.resource_action
-		resource_missing_handler: app.resource_missing_callback(matched.index,
-			route.resource_missing_handler)
+		resource_missing_handler: if route.resource_action == '' {
+			vphp.PhpCallable.invalid()
+		} else {
+			app.resource_missing_callback(matched.index, route.resource_missing_handler)
+		}
 	}
 	defer {
 		plan.release()
@@ -263,9 +271,18 @@ fn (app &VSlimApp) dispatch_routes_psr15(req &httpx.VSlimRequest, request_payloa
 	return empty.to_psr7_response(), false
 }
 
-fn (app &VSlimApp) dispatch_routes_with_params(req &httpx.VSlimRequest, trace_on bool, trace_base i64) (httpx.VSlimResponse, map[string]string, &httpx.VSlimRequest, bool) {
+fn (app &VSlimApp) dispatch_routes_with_params(req &httpx.VSlimRequest, trace_on bool, trace_base i64, sync_request bool) (httpx.VSlimResponse, map[string]string, &httpx.VSlimRequest, bool) {
+	method := req.effective_method()
 	path := req.normalized_path()
-	resolved := app.resolve_route_dispatch(req, vphp.PhpValue.null(), trace_on, trace_base)
+	matched := app.route_index.resolve(app.routes, method, path)
+	if !sync_request && !trace_on && matched.kind == .matched && matched.route.resource_action == ''
+		&& !app.has_request_middlewares(path) {
+		if response := app.dispatch_native_route_closure(req, method, path, matched) {
+			return response, matched.route_params, req, true
+		}
+	}
+	resolved := app.resolve_route_dispatch_match(req, vphp.PhpValue.null(), method, path, matched,
+		trace_on, trace_base)
 	if resolved.handled {
 		if trace_on {
 			app.trace_mem_log(req, 'route.after_normalize', trace_base)
@@ -274,6 +291,17 @@ fn (app &VSlimApp) dispatch_routes_with_params(req &httpx.VSlimRequest, trace_on
 			path:         path
 			payload_ref:  resolved.payload_ref.to_request_scoped()
 			route_params: httpx.snapshot_string_map(resolved.route_params)
+		}
+		if !sync_request {
+			// Only trace headers need the effective request after this dispatch.
+			// The payload is retained by the current PHP request scope.
+			if object := ctx.payload_ref.borrowed().as_object() {
+				if object.class_name() == 'VSlim\\VHttpd\\Request' {
+					if native := object.to_v_object[httpx.VSlimRequest]() {
+						return app.finalize_response(ctx, resolved.response_ref), resolved.route_params, native, true
+					}
+				}
+			}
 		}
 		res, snapshot := app.finalize_response_with_snapshot(ctx, resolved.response_ref)
 		return res, httpx.snapshot_string_map(resolved.route_params), snapshot, true
@@ -318,6 +346,9 @@ fn (app &VSlimApp) max_body_bytes() int {
 }
 
 fn (app &VSlimApp) request_validation_terminal_meta(req &httpx.VSlimRequest) (middlewarex.MiddlewareTerminalMeta, bool) {
+	if req.body == '' {
+		return middlewarex.MiddlewareTerminalMeta{}, false
+	}
 	max_bytes := app.max_body_bytes()
 	if max_bytes > 0 && req.body.len > max_bytes {
 		return middlewarex.MiddlewareTerminalMeta.error(413, 'Payload too large', 'Payload Too Large',

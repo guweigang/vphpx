@@ -4,15 +4,17 @@ import httpx
 import loggerx
 import vphp
 
-fn (app &VSlimApp) dispatch_request_facade(req &httpx.VSlimRequest) &httpx.VSlimResponse {
+fn (app &VSlimApp) dispatch_request_facade(req &httpx.VSlimRequest, sync_request bool) &httpx.VSlimResponse {
 	prev_app := app.enter_runtime_dispatch()
 	defer {
 		leave_runtime_dispatch_app(prev_app)
 	}
-	result := app.dispatch_kernel_request(req)
-	unsafe {
-		mut writable := &httpx.VSlimRequest(req)
-		result.sync_request(mut writable)
+	result := app.dispatch_kernel_request(req, sync_request)
+	if sync_request {
+		unsafe {
+			mut writable := &httpx.VSlimRequest(req)
+			result.sync_request(mut writable)
+		}
 	}
 	if result.response_ref == unsafe { nil } {
 		empty := httpx.VSlimResponse.empty()
@@ -21,7 +23,7 @@ fn (app &VSlimApp) dispatch_request_facade(req &httpx.VSlimRequest) &httpx.VSlim
 	if loggerx.cli_debug_active() {
 		loggerx.cli_debug_log('dispatch.facade result status=${result.response_ref.status} body_len=${result.response_ref.body.len}')
 	}
-	return result.response_ref.boxed_snapshot_ref()
+	return result.response_ref
 }
 
 pub fn (app &VSlimApp) dispatch_raw(method string, raw_path string) &httpx.VSlimResponse {
@@ -39,16 +41,16 @@ pub fn (app &VSlimApp) dispatch_request_raw(req &httpx.VSlimRequest) &httpx.VSli
 		scope.close()
 	}
 	app.prepare_kernel() or { return httpx.VSlimResponse.empty().boxed_snapshot() }
-	return app.dispatch_request_facade(req)
+	return app.dispatch_request_facade(req, true)
 }
 
-fn (app &VSlimApp) dispatch_response_value(req &httpx.VSlimRequest) vphp.PhpValue {
+fn (app &VSlimApp) dispatch_response_value(req &httpx.VSlimRequest, sync_request bool) vphp.PhpValue {
 	mut scope := vphp.PhpScope.request()
 	app.prepare_kernel() or {
 		scope.close()
 		return vphp.PhpValue.null()
 	}
-	response := app.dispatch_request_facade(req)
+	response := app.dispatch_request_facade(req, sync_request)
 	if loggerx.cli_debug_active() {
 		loggerx.cli_debug_log('dispatch.box before_leave status=${response.status} body_len=${response.body.len}')
 	}
@@ -56,7 +58,7 @@ fn (app &VSlimApp) dispatch_response_value(req &httpx.VSlimRequest) vphp.PhpValu
 	if loggerx.cli_debug_active() {
 		loggerx.cli_debug_log('dispatch.box after_leave status=${response.status} body_len=${response.body.len}')
 	}
-	return httpx.vslim_response_ref_to_value(response)
+	return httpx.owned_vslim_response_to_value(response)
 }
 
 @[vphp.PhpReturnType(php_type: 'Psr\\Http\\Message\\ResponseInterface')]
@@ -85,7 +87,7 @@ pub fn (app &VSlimApp) dispatch_envelope_raw(envelope vphp.PhpValue) &httpx.VSli
 	}
 	app.prepare_kernel() or { return httpx.VSlimResponse.empty().boxed_snapshot() }
 	req := httpx.VSlimRequest.from_value(envelope)
-	return app.dispatch_request_facade(req)
+	return app.dispatch_request_facade(req, false)
 }
 
 @[vphp.PhpReturnType(php_type: 'VSlim\\VHttpd\\Response')]
@@ -93,7 +95,7 @@ pub fn (app &VSlimApp) dispatch_envelope_raw(envelope vphp.PhpValue) &httpx.VSli
 @[vphp.PhpExportMethod(name: '')]
 pub fn (app &VSlimApp) dispatch(method string, raw_path string) vphp.PhpValue {
 	req := httpx.VSlimRequest.new(method, raw_path, '')
-	return app.dispatch_response_value(req)
+	return app.dispatch_response_value(req, false)
 }
 
 @[vphp.PhpReturnType(php_type: 'VSlim\\VHttpd\\Response')]
@@ -101,20 +103,20 @@ pub fn (app &VSlimApp) dispatch(method string, raw_path string) vphp.PhpValue {
 @[vphp.PhpExportMethod(name: 'dispatchBody')]
 pub fn (app &VSlimApp) dispatch_body(method string, raw_path string, body string) vphp.PhpValue {
 	req := httpx.VSlimRequest.new(method, raw_path, body)
-	return app.dispatch_response_value(req)
+	return app.dispatch_response_value(req, false)
 }
 
 @[vphp.PhpReturnType(php_type: 'VSlim\\VHttpd\\Response')]
 @[vphp.PhpExportMethod(name: 'dispatchRequest')]
 pub fn (app &VSlimApp) dispatch_request(req &httpx.VSlimRequest) vphp.PhpValue {
-	return app.dispatch_response_value(req)
+	return app.dispatch_response_value(req, true)
 }
 
 @[vphp.PhpReturnType(php_type: 'VSlim\\VHttpd\\Response')]
 @[vphp.PhpExportMethod(name: 'dispatchEnvelope')]
 pub fn (app &VSlimApp) dispatch_envelope(envelope vphp.PhpValue) vphp.PhpValue {
 	req := httpx.VSlimRequest.from_value(envelope)
-	return app.dispatch_response_value(req)
+	return app.dispatch_response_value(req, false)
 }
 
 @[vphp.PhpExportMethod(name: 'dispatchEnvelopeWorker')]

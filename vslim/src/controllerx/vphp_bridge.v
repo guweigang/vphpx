@@ -117,12 +117,8 @@ pub fn vphp_wrap_vslim_controller_render(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimController(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.render(arg_0, arg_1)
     return voidptr(res)
 }
@@ -131,14 +127,9 @@ pub fn vphp_wrap_vslim_controller_render_with_layout(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimController(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'layout' },
-        vphp.PhpArgMeta{ index: 2, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.render_with_layout(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -147,12 +138,8 @@ pub fn vphp_wrap_vslim_controller_url_for(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimController(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.url_for(arg_0, arg_1)
     ctx.return().v[string](res)
 }
@@ -161,14 +148,9 @@ pub fn vphp_wrap_vslim_controller_url_for_query(ptr voidptr, ctx vphp.Context)  
     mut recv := unsafe { &VSlimController(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-        vphp.PhpArgMeta{ index: 2, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.url_for_query(arg_0, arg_1, arg_2)
     ctx.return().v[string](res)
 }
@@ -177,12 +159,8 @@ pub fn vphp_wrap_vslim_controller_text(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimController(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'body' },
-        vphp.PhpArgMeta{ index: 1, name: 'status' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[int]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[int](1)
     res := recv.text(arg_0, arg_1)
     return voidptr(res)
 }
@@ -191,12 +169,8 @@ pub fn vphp_wrap_vslim_controller_json(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimController(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'body' },
-        vphp.PhpArgMeta{ index: 1, name: 'status' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[int]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[int](1)
     res := recv.json(arg_0, arg_1)
     return voidptr(res)
 }
@@ -254,16 +228,18 @@ pub fn vphp_wrap_vslim_controller_redirect_to_query(ptr voidptr, ctx vphp.Contex
     res := recv.redirect_to_query(arg_0, arg_1, arg_2, arg_3)
     return voidptr(res)
 }
+const vslim_controller_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_controller_get_prop,
+    write_handler: vslim_controller_set_prop,
+    sync_handler: vslim_controller_sync_props,
+    new_raw: vslim_controller_new_raw,
+    cleanup_raw: vslim_controller_cleanup_raw,
+    free_raw: vslim_controller_free_raw
+)
+
 @[export: 'vslim_controller_handlers']
 pub fn vslim_controller_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_controller_get_prop,
-        write_handler: vslim_controller_set_prop,
-        sync_handler: vslim_controller_sync_props,
-        new_raw: vslim_controller_new_raw,
-        cleanup_raw: vslim_controller_cleanup_raw,
-        free_raw: vslim_controller_free_raw
-    )
+    return vslim_controller_class_handlers
 }
 pub fn VSlimController.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__controller_ce)

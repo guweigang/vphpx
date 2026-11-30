@@ -398,22 +398,13 @@ pub fn vphp_wrap_vslim_mcp_app_queue_request(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_mcp_app_queue_progress(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-        vphp.PhpArgMeta{ index: 1, name: 'progressToken' },
-        vphp.PhpArgMeta{ index: 2, name: 'progress' },
-        vphp.PhpArgMeta{ index: 3, name: 'total' },
-        vphp.PhpArgMeta{ index: 4, name: 'message' },
-        vphp.PhpArgMeta{ index: 5, name: 'sessionId' },
-        vphp.PhpArgMeta{ index: 6, name: 'protocolVersion' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).value
-    arg_3 := php_args.at(3).value
-    arg_4 := php_args.at(4).as_v[string]()
-    arg_5 := php_args.at(5).as_v[string]()
-    arg_6 := php_args.at(6).as_v[string]()
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.arg_value(2)
+    arg_3 := ctx.ex.arg_value(3)
+    arg_4 := ctx.ex.v_arg[string](4)
+    arg_5 := ctx.ex.v_arg[string](5)
+    arg_6 := ctx.ex.v_arg[string](6)
     res := VSlimMcpApp.queue_progress(arg_0, arg_1, arg_2, arg_3, arg_4, arg_5, arg_6)
     ctx.return().v[vphp.PhpArray](res)
 }
@@ -421,22 +412,13 @@ pub fn vphp_wrap_vslim_mcp_app_queue_progress(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_mcp_app_queue_log(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-        vphp.PhpArgMeta{ index: 1, name: 'level' },
-        vphp.PhpArgMeta{ index: 2, name: 'message' },
-        vphp.PhpArgMeta{ index: 3, name: 'data' },
-        vphp.PhpArgMeta{ index: 4, name: 'logger' },
-        vphp.PhpArgMeta{ index: 5, name: 'sessionId' },
-        vphp.PhpArgMeta{ index: 6, name: 'protocolVersion' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).as_v[string]()
-    arg_3 := php_args.at(3).value
-    arg_4 := php_args.at(4).as_v[string]()
-    arg_5 := php_args.at(5).as_v[string]()
-    arg_6 := php_args.at(6).as_v[string]()
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.v_arg[string](2)
+    arg_3 := ctx.ex.arg_value(3)
+    arg_4 := ctx.ex.v_arg[string](4)
+    arg_5 := ctx.ex.v_arg[string](5)
+    arg_6 := ctx.ex.v_arg[string](6)
     res := VSlimMcpApp.queue_log(arg_0, arg_1, arg_2, arg_3, arg_4, arg_5, arg_6)
     ctx.return().v[vphp.PhpArray](res)
 }
@@ -581,16 +563,18 @@ pub fn vphp_wrap_vslim_mcp_app_handle_mcp(ptr voidptr, ctx vphp.Context)  {
     res := recv.handle_mcp(arg_0)
     ctx.return().v[vphp.PhpArray](res)
 }
+const vslim_mcp_app_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_mcp_app_get_prop,
+    write_handler: vslim_mcp_app_set_prop,
+    sync_handler: vslim_mcp_app_sync_props,
+    new_raw: vslim_mcp_app_new_raw,
+    cleanup_raw: vslim_mcp_app_cleanup_raw,
+    free_raw: vslim_mcp_app_free_raw
+)
+
 @[export: 'vslim_mcp_app_handlers']
 pub fn vslim_mcp_app_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_mcp_app_get_prop,
-        write_handler: vslim_mcp_app_set_prop,
-        sync_handler: vslim_mcp_app_sync_props,
-        new_raw: vslim_mcp_app_new_raw,
-        cleanup_raw: vslim_mcp_app_cleanup_raw,
-        free_raw: vslim_mcp_app_free_raw
-    )
+    return vslim_mcp_app_class_handlers
 }
 pub fn VSlimMcpApp.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__mcp__app_ce)

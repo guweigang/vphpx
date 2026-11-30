@@ -138,16 +138,18 @@ pub fn vphp_wrap_vslim_psr14_listener_provider_get_listeners_for_event(ptr voidp
         return recv.get_listeners_for_event(arg_0)!
     })
 }
+const vslim_psr14_listener_provider_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr14_listener_provider_get_prop,
+    write_handler: vslim_psr14_listener_provider_set_prop,
+    sync_handler: vslim_psr14_listener_provider_sync_props,
+    new_raw: vslim_psr14_listener_provider_new_raw,
+    cleanup_raw: vslim_psr14_listener_provider_cleanup_raw,
+    free_raw: vslim_psr14_listener_provider_free_raw
+)
+
 @[export: 'vslim_psr14_listener_provider_handlers']
 pub fn vslim_psr14_listener_provider_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr14_listener_provider_get_prop,
-        write_handler: vslim_psr14_listener_provider_set_prop,
-        sync_handler: vslim_psr14_listener_provider_sync_props,
-        new_raw: vslim_psr14_listener_provider_new_raw,
-        cleanup_raw: vslim_psr14_listener_provider_cleanup_raw,
-        free_raw: vslim_psr14_listener_provider_free_raw
-    )
+    return vslim_psr14_listener_provider_class_handlers
 }
 pub fn VSlimPsr14ListenerProvider.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr14__listenerprovider_ce)
@@ -313,16 +315,18 @@ pub fn vphp_wrap_vslim_psr14_event_dispatcher_dispatch(ptr voidptr, ctx vphp.Con
     res := recv.dispatch(arg_0)
     ctx.return().v[vphp.PhpObject](res)
 }
+const vslim_psr14_event_dispatcher_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr14_event_dispatcher_get_prop,
+    write_handler: vslim_psr14_event_dispatcher_set_prop,
+    sync_handler: vslim_psr14_event_dispatcher_sync_props,
+    new_raw: vslim_psr14_event_dispatcher_new_raw,
+    cleanup_raw: vslim_psr14_event_dispatcher_cleanup_raw,
+    free_raw: vslim_psr14_event_dispatcher_free_raw
+)
+
 @[export: 'vslim_psr14_event_dispatcher_handlers']
 pub fn vslim_psr14_event_dispatcher_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr14_event_dispatcher_get_prop,
-        write_handler: vslim_psr14_event_dispatcher_set_prop,
-        sync_handler: vslim_psr14_event_dispatcher_sync_props,
-        new_raw: vslim_psr14_event_dispatcher_new_raw,
-        cleanup_raw: vslim_psr14_event_dispatcher_cleanup_raw,
-        free_raw: vslim_psr14_event_dispatcher_free_raw
-    )
+    return vslim_psr14_event_dispatcher_class_handlers
 }
 pub fn VSlimPsr14EventDispatcher.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__psr14__eventdispatcher_ce)

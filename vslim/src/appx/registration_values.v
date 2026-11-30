@@ -3,7 +3,6 @@ module appx
 import vphp
 
 enum RegistrationValues {
-	routes
 	resource_missing
 	websockets
 	before
@@ -16,6 +15,17 @@ enum RegistrationValues {
 
 fn (bucket RegistrationValues) state_key(index int) string {
 	return 'registration:${bucket}:${index}'
+}
+
+// Integer slots in the app's PHP state are reserved for HTTP route handlers.
+fn (app &VSlimApp) route_registration(index int, fallback vphp.PhpValue) vphp.PhpValue {
+	if state := vphp.owned_object_php_state(app) {
+		value := state.index_value(index)
+		if value.is_valid() {
+			return value
+		}
+	}
+	return fallback
 }
 
 fn (app &VSlimApp) registration_value(bucket RegistrationValues, index int, fallback vphp.PhpValue) vphp.PhpValue {

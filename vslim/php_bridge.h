@@ -114,6 +114,7 @@ extern zend_class_entry *vslim__stream__factory_ce;
 extern zend_class_entry *vslim__validate__validator_ce;
 extern zend_class_entry *vslim__websocket__app_ce;
 extern zend_class_entry *vslim__vhttpd__client_ce;
+extern zend_class_entry *vslim__middleware__attributeheader_ce;
 extern zend_class_entry *vslim__middlewarephase_ce;
 extern zend_class_entry *vslim__psr15__nexthandler_ce;
 extern zend_class_entry *vslim__psr15__continuehandler_ce;

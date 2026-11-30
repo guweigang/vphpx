@@ -2,13 +2,19 @@ module httpx
 
 import vphp
 
-pub fn VSlimPsr7ServerRequest.from_vslim_request_value(req &VSlimRequest, route_params map[string]string) vphp.PhpValue {
+@[params]
+pub struct Psr7NativeRequestOptions {
+pub:
+	defer_route_attributes bool
+	// The route matcher produced a map for this dispatch. Its callers only read it.
+	owned_route_params     bool
+}
+
+pub fn VSlimPsr7ServerRequest.from_vslim_request_value(req &VSlimRequest, route_params map[string]string, options Psr7NativeRequestOptions) vphp.PhpValue {
 	mut headers := map[string][]string{}
-	for key, value in req.headers() {
-		headers[key] = [value]
-	}
 	mut header_names := map[string]string{}
-	for key in headers.keys() {
+	for key, value in req.headers {
+		headers[key] = [value]
 		header_names[normalize_header_name(key)] = key
 	}
 	if req.host != '' && 'host' !in headers {
@@ -16,21 +22,50 @@ pub fn VSlimPsr7ServerRequest.from_vslim_request_value(req &VSlimRequest, route_
 		headers['host'] = [host_line]
 		header_names['host'] = 'Host'
 	}
-	return (&VSlimPsr7ServerRequest{
-		method:             normalize_method(req.method)
-		request_target:     req.raw_path
-		protocol_version:   normalize_protocol_version(req.protocol_version)
-		headers:            headers
-		header_names:       header_names
-		body_ref:           VSlimPsr7Stream.from_content(req.body)
-		uri_ref:            VSlimPsr7Uri.from_string(req.uri_string())
-		server_params_ref:  string_map_to_persistent_array(req.server_params())
-		cookie_params_ref:  string_map_to_persistent_array(req.cookies())
-		query_params_ref:   string_map_to_persistent_array(req.query_params())
-		uploaded_files_ref: empty_persistent_array()
-		parsed_body_ref:    persistent_null_value()
-		attributes_ref:     req.persistent_attrs(route_params)
-	}).build_psr7_server_request_value()
+	path, raw_query := if req.raw_path.starts_with('/') && !req.raw_path.contains('?') {
+		req.raw_path, ''
+	} else {
+		Path.normalize_target(req.raw_path)
+	}
+	has_stored_query := req.has_stored_query(raw_query)
+	query_ref := if has_stored_query {
+		request_params_ref(req.query)
+	} else if raw_query != '' {
+		request_params_ref(Query.parse(raw_query))
+	} else {
+		vphp.PhpArray{}
+	}
+	defer_attributes := options.defer_route_attributes && req.attributes.len == 0
+	uri_source := if req.host == '' && raw_query == '' && !has_stored_query {
+		path
+	} else {
+		req.uri_string(path, raw_query)
+	}
+	// This request and its payloads are freshly owned, so bind them directly.
+	// The PSR-7 accessors supply the empty defaults when they are first needed.
+	bound := &VSlimPsr7ServerRequest{
+		method:            normalize_method(req.method)
+		request_target:    req.raw_path
+		protocol_version:  normalize_protocol_version(req.protocol_version)
+		headers:           headers
+		header_names:      header_names
+		deferred_body:     req.body
+		uri_source:        uri_source
+		server_params_ref: request_params_ref(req.server)
+		cookie_params_ref: request_params_ref(req.cookies)
+		query_params_ref:  query_ref
+		attributes_ref:    if defer_attributes { vphp.PhpValue{} } else { req.persistent_attrs(route_params) }
+		deferred_attributes: if defer_attributes {
+			if options.owned_route_params { route_params } else { route_params.clone() }
+		} else {
+			none
+		}
+	}
+	return vphp.bind_owned_object_value[VSlimPsr7ServerRequest](bound)
+}
+
+fn request_params_ref(values map[string]string) vphp.PhpArray {
+	return if values.len == 0 { vphp.PhpArray{} } else { string_map_to_persistent_array(values) }
 }
 
 @[params]
@@ -84,7 +119,7 @@ pub fn VSlimRequest.from_psr_server_request_object(payload vphp.PhpObject, route
 			query:            snapshot_string_map(query_params)
 			headers:          snapshot_string_map(flatten_psr7_header_map(internal.headers))
 			cookies:          snapshot_string_map(persistent_array_to_string_map(internal.cookie_params_ref))
-			attributes:       snapshot_string_map(persistent_value_to_scalar_string_map(internal.attributes_ref))
+			attributes:       snapshot_string_map(persistent_value_to_scalar_string_map(internal.attributes_payload()))
 			server:           snapshot_string_map(persistent_array_to_string_map(internal.server_params_ref))
 			uploaded_files:   snapshot_string_list(uploaded_files_to_filenames_array(uploaded_files))
 			params:           snapshot_string_map(route_params)
@@ -117,8 +152,11 @@ pub fn psr7_stream_string(stream &VSlimPsr7Stream) string {
 }
 
 fn (req &VSlimRequest) persistent_attrs(route_params map[string]string) vphp.PhpValue {
+	if req.attributes.len == 0 {
+		return vphp.PhpValue.persistent_string_array(route_params)
+	}
 	mut attrs := empty_persistent_array_value()
-	for key, value in req.attributes() {
+	for key, value in req.attributes {
 		mut value_arg := vphp.PhpString.of(value)
 		mut next_attrs := persistent_value_assoc_with_value(attrs, key, value_arg)
 		value_arg.release()
@@ -130,25 +168,23 @@ fn (req &VSlimRequest) persistent_attrs(route_params map[string]string) vphp.Php
 	return next_attrs
 }
 
-fn (req &VSlimRequest) uri_string() string {
-	mut uri := ''
-	scheme := if req.scheme.trim_space() == '' { 'http' } else { req.scheme.trim_space() }
-	if req.host.trim_space() != '' {
-		uri = '${scheme}://${req.host.trim_space()}'
-		if req.port.trim_space() != '' {
-			uri += ':${req.port.trim_space()}'
-		}
-	}
-	mut path := req.path_value().trim_space()
+fn (req &VSlimRequest) uri_string(request_path string, raw_query string) string {
+	mut path := request_path.trim_space()
 	if path == '' {
 		path = '/'
 	}
-	uri += path
-	query := req.query_string_value().trim_space()
+	query := req.effective_query_string_for_raw(raw_query).trim_space()
 	if query != '' {
-		uri += '?${query}'
+		path += '?${query}'
 	}
-	return uri
+	host := req.host.trim_space()
+	if host == '' {
+		return path
+	}
+	scheme := req.scheme.trim_space()
+	port := req.port.trim_space()
+	authority := if port == '' { host } else { '${host}:${port}' }
+	return '${if scheme == '' { 'http' } else { scheme }}://${authority}${path}'
 }
 
 pub fn persistent_value_assoc_with_strings(value vphp.PhpValue, extras map[string]string) vphp.PhpValue {

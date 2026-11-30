@@ -65,10 +65,7 @@ pub fn vphp_wrap_vslim_session_store_set_cookie_name(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_cookie_name(arg_0)
     return voidptr(res)
 }
@@ -105,10 +102,7 @@ pub fn vphp_wrap_vslim_session_store_set_ttl_seconds(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'ttlSeconds' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_ttl_seconds(arg_0)
     return voidptr(res)
 }
@@ -125,10 +119,7 @@ pub fn vphp_wrap_vslim_session_store_set_path(ptr voidptr, ctx vphp.Context) voi
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_path(arg_0)
     return voidptr(res)
 }
@@ -145,10 +136,7 @@ pub fn vphp_wrap_vslim_session_store_set_domain(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'domain' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_domain(arg_0)
     return voidptr(res)
 }
@@ -205,10 +193,7 @@ pub fn vphp_wrap_vslim_session_store_set_same_site(ptr voidptr, ctx vphp.Context
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'sameSite' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_same_site(arg_0)
     return voidptr(res)
 }
@@ -280,12 +265,8 @@ pub fn vphp_wrap_vslim_session_store_flash(ptr voidptr, ctx vphp.Context) voidpt
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.flash(arg_0, arg_1)
     return voidptr(res)
 }
@@ -294,10 +275,7 @@ pub fn vphp_wrap_vslim_session_store_has_flash(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_flash(arg_0)
     ctx.return().v[bool](res)
 }
@@ -346,10 +324,7 @@ pub fn vphp_wrap_vslim_session_store_has(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has(arg_0)
     ctx.return().v[bool](res)
 }
@@ -358,12 +333,8 @@ pub fn vphp_wrap_vslim_session_store_set(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.set(arg_0, arg_1)
     return voidptr(res)
 }
@@ -372,10 +343,7 @@ pub fn vphp_wrap_vslim_session_store_forget(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimSessionStore(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.forget(arg_0)
     return voidptr(res)
 }
@@ -425,16 +393,18 @@ pub fn vphp_wrap_vslim_session_store_is_loaded(ptr voidptr, ctx vphp.Context)  {
     res := recv.is_loaded()
     ctx.return().v[bool](res)
 }
+const vslim_session_store_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_session_store_get_prop,
+    write_handler: vslim_session_store_set_prop,
+    sync_handler: vslim_session_store_sync_props,
+    new_raw: vslim_session_store_new_raw,
+    cleanup_raw: vslim_session_store_cleanup_raw,
+    free_raw: vslim_session_store_free_raw
+)
+
 @[export: 'vslim_session_store_handlers']
 pub fn vslim_session_store_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_session_store_get_prop,
-        write_handler: vslim_session_store_set_prop,
-        sync_handler: vslim_session_store_sync_props,
-        new_raw: vslim_session_store_new_raw,
-        cleanup_raw: vslim_session_store_cleanup_raw,
-        free_raw: vslim_session_store_free_raw
-    )
+    return vslim_session_store_class_handlers
 }
 pub fn VSlimSessionStore.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__session__store_ce)
@@ -540,10 +510,7 @@ pub fn vphp_wrap_vslim_auth_session_guard_set_user_key(ptr voidptr, ctx vphp.Con
     mut recv := unsafe { &VSlimAuthSessionGuard(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'userKey' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_user_key(arg_0)
     return voidptr(res)
 }
@@ -592,10 +559,7 @@ pub fn vphp_wrap_vslim_auth_session_guard_login(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimAuthSessionGuard(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'userId' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.login(arg_0)
     return voidptr(res)
 }
@@ -607,16 +571,18 @@ pub fn vphp_wrap_vslim_auth_session_guard_logout(ptr voidptr, ctx vphp.Context) 
     res := recv.logout()
     return voidptr(res)
 }
+const vslim_auth_session_guard_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_auth_session_guard_get_prop,
+    write_handler: vslim_auth_session_guard_set_prop,
+    sync_handler: vslim_auth_session_guard_sync_props,
+    new_raw: vslim_auth_session_guard_new_raw,
+    cleanup_raw: vslim_auth_session_guard_cleanup_raw,
+    free_raw: vslim_auth_session_guard_free_raw
+)
+
 @[export: 'vslim_auth_session_guard_handlers']
 pub fn vslim_auth_session_guard_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_auth_session_guard_get_prop,
-        write_handler: vslim_auth_session_guard_set_prop,
-        sync_handler: vslim_auth_session_guard_sync_props,
-        new_raw: vslim_auth_session_guard_new_raw,
-        cleanup_raw: vslim_auth_session_guard_cleanup_raw,
-        free_raw: vslim_auth_session_guard_free_raw
-    )
+    return vslim_auth_session_guard_class_handlers
 }
 pub fn VSlimAuthSessionGuard.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__auth__sessionguard_ce)
@@ -714,10 +680,7 @@ pub fn vphp_wrap_vslim_session_start_middleware_set_app(ptr voidptr, ctx vphp.Co
     mut recv := unsafe { &VSlimSessionStartMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'app' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set_app(arg_0)
     return voidptr(res)
 }
@@ -741,16 +704,18 @@ pub fn vphp_wrap_vslim_session_start_middleware_process(ptr voidptr, ctx vphp.Co
     res := recv.process(arg_0, arg_1)
     return voidptr(res)
 }
+const vslim_session_start_middleware_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_session_start_middleware_get_prop,
+    write_handler: vslim_session_start_middleware_set_prop,
+    sync_handler: vslim_session_start_middleware_sync_props,
+    new_raw: vslim_session_start_middleware_new_raw,
+    cleanup_raw: vslim_session_start_middleware_cleanup_raw,
+    free_raw: vslim_session_start_middleware_free_raw
+)
+
 @[export: 'vslim_session_start_middleware_handlers']
 pub fn vslim_session_start_middleware_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_session_start_middleware_get_prop,
-        write_handler: vslim_session_start_middleware_set_prop,
-        sync_handler: vslim_session_start_middleware_sync_props,
-        new_raw: vslim_session_start_middleware_new_raw,
-        cleanup_raw: vslim_session_start_middleware_cleanup_raw,
-        free_raw: vslim_session_start_middleware_free_raw
-    )
+    return vslim_session_start_middleware_class_handlers
 }
 pub fn VSlimSessionStartMiddleware.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__session__startmiddleware_ce)
@@ -848,10 +813,7 @@ pub fn vphp_wrap_vslim_auth_require_middleware_set_app(ptr voidptr, ctx vphp.Con
     mut recv := unsafe { &VSlimAuthRequireMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'app' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set_app(arg_0)
     return voidptr(res)
 }
@@ -860,10 +822,7 @@ pub fn vphp_wrap_vslim_auth_require_middleware_set_redirect_path(ptr voidptr, ct
     mut recv := unsafe { &VSlimAuthRequireMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'redirectPath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_redirect_path(arg_0)
     return voidptr(res)
 }
@@ -895,16 +854,18 @@ pub fn vphp_wrap_vslim_auth_require_middleware_process(ptr voidptr, ctx vphp.Con
     res := recv.process(arg_0, arg_1)
     return voidptr(res)
 }
+const vslim_auth_require_middleware_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_auth_require_middleware_get_prop,
+    write_handler: vslim_auth_require_middleware_set_prop,
+    sync_handler: vslim_auth_require_middleware_sync_props,
+    new_raw: vslim_auth_require_middleware_new_raw,
+    cleanup_raw: vslim_auth_require_middleware_cleanup_raw,
+    free_raw: vslim_auth_require_middleware_free_raw
+)
+
 @[export: 'vslim_auth_require_middleware_handlers']
 pub fn vslim_auth_require_middleware_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_auth_require_middleware_get_prop,
-        write_handler: vslim_auth_require_middleware_set_prop,
-        sync_handler: vslim_auth_require_middleware_sync_props,
-        new_raw: vslim_auth_require_middleware_new_raw,
-        cleanup_raw: vslim_auth_require_middleware_cleanup_raw,
-        free_raw: vslim_auth_require_middleware_free_raw
-    )
+    return vslim_auth_require_middleware_class_handlers
 }
 pub fn VSlimAuthRequireMiddleware.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__auth__requireauthmiddleware_ce)
@@ -1002,10 +963,7 @@ pub fn vphp_wrap_vslim_auth_guest_middleware_set_app(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimAuthGuestMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'app' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set_app(arg_0)
     return voidptr(res)
 }
@@ -1014,10 +972,7 @@ pub fn vphp_wrap_vslim_auth_guest_middleware_set_redirect_path(ptr voidptr, ctx 
     mut recv := unsafe { &VSlimAuthGuestMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'redirectPath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_redirect_path(arg_0)
     return voidptr(res)
 }
@@ -1049,16 +1004,18 @@ pub fn vphp_wrap_vslim_auth_guest_middleware_process(ptr voidptr, ctx vphp.Conte
     res := recv.process(arg_0, arg_1)
     return voidptr(res)
 }
+const vslim_auth_guest_middleware_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_auth_guest_middleware_get_prop,
+    write_handler: vslim_auth_guest_middleware_set_prop,
+    sync_handler: vslim_auth_guest_middleware_sync_props,
+    new_raw: vslim_auth_guest_middleware_new_raw,
+    cleanup_raw: vslim_auth_guest_middleware_cleanup_raw,
+    free_raw: vslim_auth_guest_middleware_free_raw
+)
+
 @[export: 'vslim_auth_guest_middleware_handlers']
 pub fn vslim_auth_guest_middleware_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_auth_guest_middleware_get_prop,
-        write_handler: vslim_auth_guest_middleware_set_prop,
-        sync_handler: vslim_auth_guest_middleware_sync_props,
-        new_raw: vslim_auth_guest_middleware_new_raw,
-        cleanup_raw: vslim_auth_guest_middleware_cleanup_raw,
-        free_raw: vslim_auth_guest_middleware_free_raw
-    )
+    return vslim_auth_guest_middleware_class_handlers
 }
 pub fn VSlimAuthGuestMiddleware.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__auth__guestmiddleware_ce)
@@ -1156,10 +1113,7 @@ pub fn vphp_wrap_vslim_auth_require_ability_middleware_set_app(ptr voidptr, ctx 
     mut recv := unsafe { &VSlimAuthRequireAbilityMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'app' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set_app(arg_0)
     return voidptr(res)
 }
@@ -1168,10 +1122,7 @@ pub fn vphp_wrap_vslim_auth_require_ability_middleware_set_ability(ptr voidptr, 
     mut recv := unsafe { &VSlimAuthRequireAbilityMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'ability' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_ability(arg_0)
     return voidptr(res)
 }
@@ -1188,10 +1139,7 @@ pub fn vphp_wrap_vslim_auth_require_ability_middleware_set_status(ptr voidptr, c
     mut recv := unsafe { &VSlimAuthRequireAbilityMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'status' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_status(arg_0)
     return voidptr(res)
 }
@@ -1208,10 +1156,7 @@ pub fn vphp_wrap_vslim_auth_require_ability_middleware_set_message(ptr voidptr, 
     mut recv := unsafe { &VSlimAuthRequireAbilityMiddleware(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_message(arg_0)
     return voidptr(res)
 }
@@ -1243,16 +1188,18 @@ pub fn vphp_wrap_vslim_auth_require_ability_middleware_process(ptr voidptr, ctx 
     res := recv.process(arg_0, arg_1)
     return voidptr(res)
 }
+const vslim_auth_require_ability_middleware_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_auth_require_ability_middleware_get_prop,
+    write_handler: vslim_auth_require_ability_middleware_set_prop,
+    sync_handler: vslim_auth_require_ability_middleware_sync_props,
+    new_raw: vslim_auth_require_ability_middleware_new_raw,
+    cleanup_raw: vslim_auth_require_ability_middleware_cleanup_raw,
+    free_raw: vslim_auth_require_ability_middleware_free_raw
+)
+
 @[export: 'vslim_auth_require_ability_middleware_handlers']
 pub fn vslim_auth_require_ability_middleware_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_auth_require_ability_middleware_get_prop,
-        write_handler: vslim_auth_require_ability_middleware_set_prop,
-        sync_handler: vslim_auth_require_ability_middleware_sync_props,
-        new_raw: vslim_auth_require_ability_middleware_new_raw,
-        cleanup_raw: vslim_auth_require_ability_middleware_cleanup_raw,
-        free_raw: vslim_auth_require_ability_middleware_free_raw
-    )
+    return vslim_auth_require_ability_middleware_class_handlers
 }
 pub fn VSlimAuthRequireAbilityMiddleware.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__auth__requireabilitymiddleware_ce)

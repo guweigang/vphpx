@@ -102,16 +102,18 @@ pub fn vphp_wrap_vslim_feishu_bot_app_handle_websocket_upstream_camel(ptr voidpt
     res := recv.handle_websocket_upstream_camel(arg_0)
     ctx.return().v[vphp.PhpArray](res)
 }
+const vslim_feishu_bot_app_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_feishu_bot_app_get_prop,
+    write_handler: vslim_feishu_bot_app_set_prop,
+    sync_handler: vslim_feishu_bot_app_sync_props,
+    new_raw: vslim_feishu_bot_app_new_raw,
+    cleanup_raw: vslim_feishu_bot_app_cleanup_raw,
+    free_raw: vslim_feishu_bot_app_free_raw
+)
+
 @[export: 'vslim_feishu_bot_app_handlers']
 pub fn vslim_feishu_bot_app_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_feishu_bot_app_get_prop,
-        write_handler: vslim_feishu_bot_app_set_prop,
-        sync_handler: vslim_feishu_bot_app_sync_props,
-        new_raw: vslim_feishu_bot_app_new_raw,
-        cleanup_raw: vslim_feishu_bot_app_cleanup_raw,
-        free_raw: vslim_feishu_bot_app_free_raw
-    )
+    return vslim_feishu_bot_app_class_handlers
 }
 pub fn VSlimFeishuBotApp.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__app__feishu__botapp_ce)

@@ -72,10 +72,7 @@ pub fn vphp_wrap_vslim_app_mount_module(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'modInput' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.mount_module(arg_0)
     return voidptr(res)
 }
@@ -107,10 +104,7 @@ pub fn vphp_wrap_vslim_app_has_module(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'className' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_module(arg_0)
     ctx.return().v[bool](res)
 }
@@ -264,12 +258,8 @@ pub fn vphp_wrap_vslim_app_url_for(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.url_for(arg_0, arg_1)
     ctx.return().v[string](res)
 }
@@ -278,14 +268,9 @@ pub fn vphp_wrap_vslim_app_url_for_query(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-        vphp.PhpArgMeta{ index: 2, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.url_for_query(arg_0, arg_1, arg_2)
     ctx.return().v[string](res)
 }
@@ -294,16 +279,10 @@ pub fn vphp_wrap_vslim_app_url_for_abs(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-        vphp.PhpArgMeta{ index: 2, name: 'scheme' },
-        vphp.PhpArgMeta{ index: 3, name: 'host' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).as_v[string]()
-    arg_3 := php_args.at(3).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.v_arg[string](2)
+    arg_3 := ctx.ex.v_arg[string](3)
     res := recv.url_for_abs(arg_0, arg_1, arg_2, arg_3)
     ctx.return().v[string](res)
 }
@@ -312,18 +291,11 @@ pub fn vphp_wrap_vslim_app_url_for_query_abs(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-        vphp.PhpArgMeta{ index: 2, name: 'query' },
-        vphp.PhpArgMeta{ index: 3, name: 'scheme' },
-        vphp.PhpArgMeta{ index: 4, name: 'host' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).value
-    arg_3 := php_args.at(3).as_v[string]()
-    arg_4 := php_args.at(4).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.arg_value(2)
+    arg_3 := ctx.ex.v_arg[string](3)
+    arg_4 := ctx.ex.v_arg[string](4)
     res := recv.url_for_query_abs(arg_0, arg_1, arg_2, arg_3, arg_4)
     ctx.return().v[string](res)
 }
@@ -332,12 +304,8 @@ pub fn vphp_wrap_vslim_app_redirect_to(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.redirect_to(arg_0, arg_1)
     return voidptr(res)
 }
@@ -346,14 +314,9 @@ pub fn vphp_wrap_vslim_app_redirect_to_query(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-        vphp.PhpArgMeta{ index: 2, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.redirect_to_query(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -362,10 +325,7 @@ pub fn vphp_wrap_vslim_app_group(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.group(arg_0)
     return voidptr(res)
 }
@@ -374,12 +334,8 @@ pub fn vphp_wrap_vslim_app_get(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.get(arg_0, arg_1)
     return voidptr(res)
 }
@@ -388,12 +344,8 @@ pub fn vphp_wrap_vslim_app_post(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.post(arg_0, arg_1)
     return voidptr(res)
 }
@@ -402,12 +354,8 @@ pub fn vphp_wrap_vslim_app_put(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.put(arg_0, arg_1)
     return voidptr(res)
 }
@@ -416,12 +364,8 @@ pub fn vphp_wrap_vslim_app_head(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.head(arg_0, arg_1)
     return voidptr(res)
 }
@@ -430,12 +374,8 @@ pub fn vphp_wrap_vslim_app_options(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.options(arg_0, arg_1)
     return voidptr(res)
 }
@@ -444,12 +384,8 @@ pub fn vphp_wrap_vslim_app_patch(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.patch(arg_0, arg_1)
     return voidptr(res)
 }
@@ -458,12 +394,8 @@ pub fn vphp_wrap_vslim_app_delete(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.delete(arg_0, arg_1)
     return voidptr(res)
 }
@@ -472,12 +404,8 @@ pub fn vphp_wrap_vslim_app_any(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.any(arg_0, arg_1)
     return voidptr(res)
 }
@@ -486,12 +414,8 @@ pub fn vphp_wrap_vslim_app_live(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.live(arg_0, arg_1)
     return voidptr(res)
 }
@@ -522,12 +446,8 @@ pub fn vphp_wrap_vslim_app_websocket(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.websocket(arg_0, arg_1)
     return voidptr(res)
 }
@@ -536,14 +456,9 @@ pub fn vphp_wrap_vslim_app_websocket_named(ptr voidptr, ctx vphp.Context) voidpt
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.websocket_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -552,14 +467,9 @@ pub fn vphp_wrap_vslim_app_map(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'methods' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.map(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -568,14 +478,9 @@ pub fn vphp_wrap_vslim_app_get_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.get_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -584,14 +489,9 @@ pub fn vphp_wrap_vslim_app_post_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.post_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -600,14 +500,9 @@ pub fn vphp_wrap_vslim_app_put_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.put_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -616,14 +511,9 @@ pub fn vphp_wrap_vslim_app_head_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.head_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -632,14 +522,9 @@ pub fn vphp_wrap_vslim_app_options_named(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.options_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -648,14 +533,9 @@ pub fn vphp_wrap_vslim_app_patch_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.patch_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -664,14 +544,9 @@ pub fn vphp_wrap_vslim_app_delete_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.delete_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -680,14 +555,9 @@ pub fn vphp_wrap_vslim_app_any_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 2, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.any_named(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -696,16 +566,10 @@ pub fn vphp_wrap_vslim_app_map_named(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'methods' },
-        vphp.PhpArgMeta{ index: 1, name: 'name' },
-        vphp.PhpArgMeta{ index: 2, name: 'pattern' },
-        vphp.PhpArgMeta{ index: 3, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).as_v[string]()
-    arg_3 := php_args.at(3).value
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.v_arg[string](2)
+    arg_3 := ctx.ex.arg_value(3)
     res := recv.map_named(arg_0, arg_1, arg_2, arg_3)
     return voidptr(res)
 }
@@ -731,10 +595,7 @@ pub fn vphp_wrap_vslim_app_before(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.before(arg_0)
     return voidptr(res)
 }
@@ -743,10 +604,7 @@ pub fn vphp_wrap_vslim_app_after(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.after(arg_0)
     return voidptr(res)
 }
@@ -1137,12 +995,8 @@ pub fn vphp_wrap_vslim_app_resource(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'resourcePath' },
-        vphp.PhpArgMeta{ index: 1, name: 'controller' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.resource(arg_0, arg_1)
     return voidptr(res)
 }
@@ -1151,12 +1005,8 @@ pub fn vphp_wrap_vslim_app_api_resource(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'resourcePath' },
-        vphp.PhpArgMeta{ index: 1, name: 'controller' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.api_resource(arg_0, arg_1)
     return voidptr(res)
 }
@@ -1165,12 +1015,8 @@ pub fn vphp_wrap_vslim_app_singleton(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'resourcePath' },
-        vphp.PhpArgMeta{ index: 1, name: 'controller' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.singleton(arg_0, arg_1)
     return voidptr(res)
 }
@@ -1179,12 +1025,8 @@ pub fn vphp_wrap_vslim_app_api_singleton(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'resourcePath' },
-        vphp.PhpArgMeta{ index: 1, name: 'controller' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.api_singleton(arg_0, arg_1)
     return voidptr(res)
 }
@@ -1305,10 +1147,7 @@ pub fn vphp_wrap_vslim_app_has_route_name(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_route_name(arg_0)
     ctx.return().v[bool](res)
 }
@@ -1349,10 +1188,7 @@ pub fn vphp_wrap_vslim_app_allowed_methods_for(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'rawPath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.allowed_methods_for(arg_0)
     ctx.return().v[[]string](res)
 }
@@ -1376,10 +1212,7 @@ pub fn vphp_wrap_vslim_app_bootstrap_file(ptr voidptr, ctx vphp.Context) voidptr
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.bootstrap_file(arg_0)
     return voidptr(res)
 }
@@ -1388,10 +1221,7 @@ pub fn vphp_wrap_vslim_app_bootstrap_dir(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.bootstrap_dir(arg_0)
     return voidptr(res)
 }
@@ -1415,12 +1245,8 @@ pub fn vphp_wrap_vslim_app_dispatch(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'method' },
-        vphp.PhpArgMeta{ index: 1, name: 'rawPath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.dispatch(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1429,14 +1255,9 @@ pub fn vphp_wrap_vslim_app_dispatch_body(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'method' },
-        vphp.PhpArgMeta{ index: 1, name: 'rawPath' },
-        vphp.PhpArgMeta{ index: 2, name: 'body' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.v_arg[string](2)
     res := recv.dispatch_body(arg_0, arg_1, arg_2)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1460,10 +1281,7 @@ pub fn vphp_wrap_vslim_app_dispatch_envelope(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'envelope' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.dispatch_envelope(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1472,10 +1290,7 @@ pub fn vphp_wrap_vslim_app_dispatch_envelope_worker(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'envelope' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.dispatch_envelope_worker(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1484,10 +1299,7 @@ pub fn vphp_wrap_vslim_app_dispatch_envelope_map(ptr voidptr, ctx vphp.Context) 
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'envelope' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.dispatch_envelope_map(arg_0)
     ctx.return().v[map[string]string](res)
 }
@@ -1496,10 +1308,7 @@ pub fn vphp_wrap_vslim_app_set_base_path(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'basePath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_base_path(arg_0)
     return voidptr(res)
 }
@@ -1600,10 +1409,7 @@ pub fn vphp_wrap_vslim_app_load_config(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.load_config(arg_0)
     return voidptr(res)
 }
@@ -1612,10 +1418,7 @@ pub fn vphp_wrap_vslim_app_load_config_text(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'text' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.load_config_text(arg_0)
     return voidptr(res)
 }
@@ -1624,10 +1427,7 @@ pub fn vphp_wrap_vslim_app_merge_config(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.merge_config(arg_0)
     return voidptr(res)
 }
@@ -1636,10 +1436,7 @@ pub fn vphp_wrap_vslim_app_merge_config_text(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'text' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.merge_config_text(arg_0)
     return voidptr(res)
 }
@@ -1718,10 +1515,7 @@ pub fn vphp_wrap_vslim_app_set_auth_user_provider(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'provider' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set_auth_user_provider(arg_0)
     return voidptr(res)
 }
@@ -1745,10 +1539,7 @@ pub fn vphp_wrap_vslim_app_set_auth_redirect_path(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_auth_redirect_path(arg_0)
     return voidptr(res)
 }
@@ -1773,10 +1564,7 @@ pub fn vphp_wrap_vslim_app_resolve_auth_user(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'userId' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.resolve_auth_user(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1945,10 +1733,7 @@ pub fn vphp_wrap_vslim_app_ability_middleware(ptr voidptr, ctx vphp.Context) voi
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'ability' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.ability_middleware(arg_0)
     return voidptr(res)
 }
@@ -1957,10 +1742,7 @@ pub fn vphp_wrap_vslim_app_set_view_base_path(ptr voidptr, ctx vphp.Context) voi
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'basePath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_view_base_path(arg_0)
     return voidptr(res)
 }
@@ -1977,10 +1759,7 @@ pub fn vphp_wrap_vslim_app_set_assets_prefix(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_assets_prefix(arg_0)
     return voidptr(res)
 }
@@ -2050,12 +1829,8 @@ pub fn vphp_wrap_vslim_app_view(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.view(arg_0, arg_1)
     return voidptr(res)
 }
@@ -2064,14 +1839,9 @@ pub fn vphp_wrap_vslim_app_view_with_layout(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'layout' },
-        vphp.PhpArgMeta{ index: 2, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.view_with_layout(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -2106,12 +1876,8 @@ pub fn vphp_wrap_vslim_app_group_before(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.group_before(arg_0, arg_1)
     return voidptr(res)
 }
@@ -2120,12 +1886,8 @@ pub fn vphp_wrap_vslim_app_group_after(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.group_after(arg_0, arg_1)
     return voidptr(res)
 }
@@ -2134,10 +1896,7 @@ pub fn vphp_wrap_vslim_app_register(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'provider' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.register(arg_0)
     return voidptr(res)
 }
@@ -2185,24 +1944,23 @@ pub fn vphp_wrap_vslim_app_has_provider(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'className' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_provider(arg_0)
     ctx.return().v[bool](res)
 }
+const vslim_app_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_app_get_prop,
+    write_handler: vslim_app_set_prop,
+    sync_handler: vslim_app_sync_props,
+    new_raw: vslim_app_new_raw,
+    cleanup_raw: vslim_app_cleanup_raw,
+    free_raw: vslim_app_free_raw,
+    init_php_state: vslim_app_init_php_state
+)
+
 @[export: 'vslim_app_handlers']
 pub fn vslim_app_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_app_get_prop,
-        write_handler: vslim_app_set_prop,
-        sync_handler: vslim_app_sync_props,
-        new_raw: vslim_app_new_raw,
-        cleanup_raw: vslim_app_cleanup_raw,
-        free_raw: vslim_app_free_raw,
-        init_php_state: vslim_app_init_php_state
-    )
+    return vslim_app_class_handlers
 }
 fn vslim_app_init_php_state(ptr voidptr) {
     unsafe {

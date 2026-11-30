@@ -677,6 +677,13 @@ echo $res->header('x-demo') . PHP_EOL;
 - `before()` 可以短路返回响应，也可以 `return $handler->handle($request);`
 - `before()` 在继续链路里对内建 PSR request 做的修改会继续传给后续 route / middleware；当前已验证 `withAttribute()` 的 `string/int/bool/array`，以及 `withMethod()` / `withUri()` / `withHeader()` / `withQueryParams()` / `withParsedBody()` / `withBody()`
 - `middleware()` 默认注册到标准 PSR-15 通道，必须实现 `process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface`。`middleware()` 和 `groupMiddleware()` 都接受可选的 `phase`，可传 `VSlim\MiddlewarePhase::before` 或 `VSlim\MiddlewarePhase::after` 注册到对应阶段。 需要抽象注册入口时，可用 `VSlim\MiddlewareRegistrar` 作为类型，接口的 `middleware()` 也以 `MiddlewarePhase::standard` 为默认值。
+- 固定字符串请求属性和响应头可以使用内置的 `VSlim\Middleware\AttributeHeader`：
+
+  ```php
+  $app->middleware(new VSlim\Middleware\AttributeHeader('trace.source', 'api', 'X-Source', 'api'));
+  ```
+
+  该类实现 PSR-15，可与 PHP 中间件按注册顺序混用；在 VSlim 标准中间件链中，属性和响应头操作由 V 实现，避免逐层调用 PHP 用户态。`before` / `after` 阶段及其他 PSR-15 处理器仍通过公开的 `process()` 方法执行。它处理的是固定字符串，不会替代动态鉴权、CORS 等业务逻辑。
 - `after()` 包裹最终响应，可以返回一个新的 `Response`
 
 ### Tutorial 4：group 和命名路由

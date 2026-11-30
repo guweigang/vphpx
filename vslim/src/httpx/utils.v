@@ -74,8 +74,10 @@ pub fn split_path_and_query(raw_path string) (string, map[string]string) {
 }
 
 pub fn raw_query_string(raw_path string) string {
-	_, query_string := Path.normalize_target(raw_path)
-	return query_string
+	if separator := raw_path.index('?') {
+		return raw_path[separator + 1..]
+	}
+	return ''
 }
 
 pub fn encode_query_map(query map[string]string) string {

@@ -85,12 +85,8 @@ pub fn vphp_wrap_vslim_view_render_response(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.render_response(arg_0, arg_1)
     return voidptr(res)
 }
@@ -99,14 +95,9 @@ pub fn vphp_wrap_vslim_view_render_response_with_layout(ptr voidptr, ctx vphp.Co
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'layout' },
-        vphp.PhpArgMeta{ index: 2, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.render_response_with_layout(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -115,12 +106,8 @@ pub fn vphp_wrap_vslim_view_construct(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'basePath' },
-        vphp.PhpArgMeta{ index: 1, name: 'assetsPrefix' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.construct(arg_0, arg_1)
     ctx.return().return_v_object[VSlimView](res, .borrowed)
 }
@@ -129,10 +116,7 @@ pub fn vphp_wrap_vslim_view_set_base_path(ptr voidptr, ctx vphp.Context) voidptr
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'basePath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_base_path(arg_0)
     return voidptr(res)
 }
@@ -149,10 +133,7 @@ pub fn vphp_wrap_vslim_view_set_assets_prefix(ptr voidptr, ctx vphp.Context) voi
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'prefix' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_assets_prefix(arg_0)
     return voidptr(res)
 }
@@ -214,10 +195,7 @@ pub fn vphp_wrap_vslim_view_asset(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.asset(arg_0)
     ctx.return().v[string](res)
 }
@@ -226,12 +204,8 @@ pub fn vphp_wrap_vslim_view_render(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.render(arg_0, arg_1)
     ctx.return().v[string](res)
 }
@@ -240,27 +214,24 @@ pub fn vphp_wrap_vslim_view_render_with_layout(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimView(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'template' },
-        vphp.PhpArgMeta{ index: 1, name: 'layout' },
-        vphp.PhpArgMeta{ index: 2, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.render_with_layout(arg_0, arg_1, arg_2)
     ctx.return().v[string](res)
 }
+const vslim_view_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_view_get_prop,
+    write_handler: vslim_view_set_prop,
+    sync_handler: vslim_view_sync_props,
+    new_raw: vslim_view_new_raw,
+    cleanup_raw: vslim_view_cleanup_raw,
+    free_raw: vslim_view_free_raw
+)
+
 @[export: 'vslim_view_handlers']
 pub fn vslim_view_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_view_get_prop,
-        write_handler: vslim_view_set_prop,
-        sync_handler: vslim_view_sync_props,
-        new_raw: vslim_view_new_raw,
-        cleanup_raw: vslim_view_cleanup_raw,
-        free_raw: vslim_view_free_raw
-    )
+    return vslim_view_class_handlers
 }
 pub fn VSlimView.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__view_ce)

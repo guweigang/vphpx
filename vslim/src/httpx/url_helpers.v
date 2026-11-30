@@ -79,13 +79,10 @@ pub fn Path.absolute_url(scheme string, host string, path string) string {
 }
 
 pub fn Path.normalize_target(raw_path string) (string, string) {
-	path := Path.normalize(raw_path)
-	if !path.contains('?') {
-		return path.clone(), ''
+	if separator := raw_path.index('?') {
+		return Path.normalize(raw_path[..separator]), raw_path[separator + 1..]
 	}
-	base := Path.normalize(path.all_before('?'))
-	query := path.all_after('?').clone()
-	return base.clone(), query
+	return Path.normalize(raw_path), ''
 }
 
 pub fn Query.parse(query_str string) map[string]string {

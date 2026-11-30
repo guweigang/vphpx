@@ -43,10 +43,10 @@ fn (trace AppKernelTraceState) log(app &VSlimApp, req &httpx.VSlimRequest, stage
 	}
 }
 
-fn (app &VSlimApp) dispatch_request_with_trace_labels(req &httpx.VSlimRequest, enter_stage string, after_core_stage string, before_return_stage string) AppKernelDispatchResult {
+fn (app &VSlimApp) dispatch_request_with_trace_labels(req &httpx.VSlimRequest, sync_request bool, enter_stage string, after_core_stage string, before_return_stage string) AppKernelDispatchResult {
 	trace := app.new_kernel_trace(req, enter_stage)
 	mut res, params, effective_req := app.dispatch_request_with_params(req, trace.enabled,
-		trace.base_bytes)
+		trace.base_bytes, sync_request)
 	if loggerx.cli_debug_active() {
 		loggerx.cli_debug_log('kernel.after_dispatch status=${res.status} body_len=${res.body.len}')
 	}
@@ -63,19 +63,19 @@ fn (app &VSlimApp) dispatch_request_with_trace_labels(req &httpx.VSlimRequest, e
 	}
 	trace.log(app, req, before_return_stage)
 	return AppKernelDispatchResult{
-		response_ref:          res.boxed_snapshot()
-		route_params:          httpx.snapshot_string_map(params)
-		effective_request_ref: effective_req.boxed_snapshot()
+		response_ref:          &res
+		route_params:          params
+		effective_request_ref: if sync_request { effective_req } else { unsafe { nil } }
 	}
 }
 
-fn (app &VSlimApp) dispatch_kernel_request(req &httpx.VSlimRequest) AppKernelDispatchResult {
-	return app.dispatch_request_with_trace_labels(req, 'dispatch.enter', 'dispatch.after_core',
+fn (app &VSlimApp) dispatch_kernel_request(req &httpx.VSlimRequest, sync_request bool) AppKernelDispatchResult {
+	return app.dispatch_request_with_trace_labels(req, sync_request, 'dispatch.enter', 'dispatch.after_core',
 		'dispatch.before_return')
 }
 
 fn (app &VSlimApp) dispatch_kernel_envelope_map(req &httpx.VSlimRequest) map[string]string {
-	result := app.dispatch_request_with_trace_labels(req, 'dispatch_map.enter',
+	result := app.dispatch_request_with_trace_labels(req, false, 'dispatch_map.enter',
 		'dispatch_map.after_core', 'dispatch_map.before_return')
 	if result.response_ref == unsafe { nil } {
 		empty := httpx.VSlimResponse.empty()

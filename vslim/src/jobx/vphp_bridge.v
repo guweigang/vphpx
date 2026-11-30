@@ -82,31 +82,26 @@ pub fn vphp_wrap_vslim_job_dispatcher_dispatch(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimJobDispatcher(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'jobClass' },
-        vphp.PhpArgMeta{ index: 1, name: 'payload' },
-        vphp.PhpArgMeta{ index: 2, name: 'queue' },
-        vphp.PhpArgMeta{ index: 3, name: 'delaySeconds' },
-        vphp.PhpArgMeta{ index: 4, name: 'maxAttempts' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).as_v[string]()
-    arg_3 := php_args.at(3).as_v[int]()
-    arg_4 := php_args.at(4).as_v[int]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.v_arg[string](2)
+    arg_3 := ctx.ex.v_arg[int](3)
+    arg_4 := ctx.ex.v_arg[int](4)
     res := recv.dispatch(arg_0, arg_1, arg_2, arg_3, arg_4)
     ctx.return().v[i64](res)
 }
+const vslim_job_dispatcher_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_job_dispatcher_get_prop,
+    write_handler: vslim_job_dispatcher_set_prop,
+    sync_handler: vslim_job_dispatcher_sync_props,
+    new_raw: vslim_job_dispatcher_new_raw,
+    cleanup_raw: vslim_job_dispatcher_cleanup_raw,
+    free_raw: vslim_job_dispatcher_free_raw
+)
+
 @[export: 'vslim_job_dispatcher_handlers']
 pub fn vslim_job_dispatcher_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_job_dispatcher_get_prop,
-        write_handler: vslim_job_dispatcher_set_prop,
-        sync_handler: vslim_job_dispatcher_sync_props,
-        new_raw: vslim_job_dispatcher_new_raw,
-        cleanup_raw: vslim_job_dispatcher_cleanup_raw,
-        free_raw: vslim_job_dispatcher_free_raw
-    )
+    return vslim_job_dispatcher_class_handlers
 }
 pub fn VSlimJobDispatcher.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__job__dispatcher_ce)
@@ -204,10 +199,7 @@ pub fn vphp_wrap_vslim_job_worker_set_worker_id(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimJobWorker(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'workerId' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_worker_id(arg_0)
     return voidptr(res)
 }
@@ -224,10 +216,7 @@ pub fn vphp_wrap_vslim_job_worker_set_retry_delay_seconds(ptr voidptr, ctx vphp.
     mut recv := unsafe { &VSlimJobWorker(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'seconds' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_retry_delay_seconds(arg_0)
     return voidptr(res)
 }
@@ -236,10 +225,7 @@ pub fn vphp_wrap_vslim_job_worker_set_reserve_timeout_seconds(ptr voidptr, ctx v
     mut recv := unsafe { &VSlimJobWorker(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'seconds' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_reserve_timeout_seconds(arg_0)
     return voidptr(res)
 }
@@ -248,10 +234,7 @@ pub fn vphp_wrap_vslim_job_worker_run_once(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimJobWorker(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'queue' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.run_once(arg_0)
     ctx.return().v[int](res)
 }
@@ -273,16 +256,18 @@ pub fn vphp_wrap_vslim_job_worker_run(ptr voidptr, ctx vphp.Context)  {
     res := recv.run(arg_0, arg_1, arg_2, arg_3)
     ctx.return().v[int](res)
 }
+const vslim_job_worker_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_job_worker_get_prop,
+    write_handler: vslim_job_worker_set_prop,
+    sync_handler: vslim_job_worker_sync_props,
+    new_raw: vslim_job_worker_new_raw,
+    cleanup_raw: vslim_job_worker_cleanup_raw,
+    free_raw: vslim_job_worker_free_raw
+)
+
 @[export: 'vslim_job_worker_handlers']
 pub fn vslim_job_worker_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_job_worker_get_prop,
-        write_handler: vslim_job_worker_set_prop,
-        sync_handler: vslim_job_worker_sync_props,
-        new_raw: vslim_job_worker_new_raw,
-        cleanup_raw: vslim_job_worker_cleanup_raw,
-        free_raw: vslim_job_worker_free_raw
-    )
+    return vslim_job_worker_class_handlers
 }
 pub fn VSlimJobWorker.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__job__worker_ce)

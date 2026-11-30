@@ -125,14 +125,37 @@ fn (app &VSlimApp) execute_dispatch_plan(ctx middlewarex.PipelineRequestContext,
 
 fn (app &VSlimApp) dispatch_plan_from_payload(ctx middlewarex.PipelineRequestContext, route_middle []vphp.PhpValue, plan middlewarex.RawDispatchPlan) middlewarex.PipelineDispatchResult {
 	result := app.dispatch_middleware_chain_with_context(ctx, route_middle, plan) or {
-		msg := if err.msg() == '' { 'Route handler is not callable' } else { err.msg() }
-		return middlewarex.PipelineDispatchResult.from(app.handler_not_callable_response_value(ctx, msg),
-			ctx.payload_ref)
+		return app.dispatch_plan_error(ctx, err)
 	}
 	return result
 }
 
+fn (app &VSlimApp) dispatch_plan_error(ctx middlewarex.PipelineRequestContext, err IError) middlewarex.PipelineDispatchResult {
+	msg := if err.msg() == '' { 'Route handler is not callable' } else { err.msg() }
+	return middlewarex.PipelineDispatchResult.from(app.handler_not_callable_response_value(ctx, msg),
+		ctx.payload_ref)
+}
+
+fn (app &VSlimApp) has_request_middlewares(path string) bool {
+	return app.before_middlewares.len > 0 || app.middlewares.len > 0
+		|| app.group_before_middle.has_matching(path) || app.group_middle.has_matching(path)
+}
+
 fn (app &VSlimApp) dispatch_pipeline(path string, initial_payload vphp.PhpValue, plan middlewarex.RawDispatchPlan, options httpx.Psr7ResponseImportOptions) middlewarex.PipelineDispatchResult {
+	if !app.has_request_middlewares(path) {
+		// The dispatch caller keeps the payload and plan alive during execution.
+		// Result construction retains the effective payload for finalization.
+		ctx := middlewarex.PipelineRequestContext{
+			path:            path
+			payload_ref:     initial_payload.borrowed()
+			route_params:    plan.route_params
+			response_import: options
+		}
+		response := app.execute_dispatch_plan(ctx, plan) or {
+			return app.dispatch_plan_error(ctx, err)
+		}
+		return middlewarex.PipelineDispatchResult.from(response, ctx.payload_ref)
+	}
 	initial_ctx := middlewarex.PipelineRequestContext.from_value(path, initial_payload, plan.route_params,
 		options)
 	effective_ctx, early_response, halted := app.apply_before_stage(initial_ctx)
@@ -153,7 +176,7 @@ fn (app &VSlimApp) finalize_response(ctx middlewarex.PipelineRequestContext, res
 
 fn (app &VSlimApp) finalize_response_with_snapshot(ctx middlewarex.PipelineRequestContext, response vphp.PhpValue) (httpx.VSlimResponse, &httpx.VSlimRequest) {
 	res := app.finalize_response(ctx, response)
-	return res.snapshot(), httpx.vslim_request_from_psr_server_request(ctx.payload_ref,
+	return res, httpx.vslim_request_from_psr_server_request(ctx.payload_ref,
 		ctx.route_params)
 }
 

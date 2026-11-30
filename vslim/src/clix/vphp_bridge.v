@@ -62,10 +62,7 @@ pub fn vphp_wrap_vslim_cli_app_command_help(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'commandName' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.command_help(arg_0)
     ctx.return().v[string](res)
 }
@@ -113,10 +110,7 @@ pub fn vphp_wrap_vslim_cli_app_debug_bridge_path(ptr voidptr, ctx vphp.Context) 
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.debug_bridge_path(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -125,12 +119,8 @@ pub fn vphp_wrap_vslim_cli_app_command(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'handler' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.command(arg_0, arg_1)
     return voidptr(res)
 }
@@ -162,10 +152,7 @@ pub fn vphp_wrap_vslim_cli_app_has_command(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_command(arg_0)
     ctx.return().v[bool](res)
 }
@@ -198,10 +185,7 @@ pub fn vphp_wrap_vslim_cli_app_has_option(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_option(arg_0)
     ctx.return().v[bool](res)
 }
@@ -234,12 +218,8 @@ pub fn vphp_wrap_vslim_cli_app_option(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'defaultValue' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := if php_args.has(1) { ?vphp.PhpValue(php_args.at(1).value) } else { none }
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value_opt(1)
     res := recv.option(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -248,12 +228,8 @@ pub fn vphp_wrap_vslim_cli_app_argument(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'defaultValue' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := if php_args.has(1) { ?vphp.PhpValue(php_args.at(1).value) } else { none }
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value_opt(1)
     res := recv.argument(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -279,10 +255,7 @@ pub fn vphp_wrap_vslim_cli_app_bootstrap_file(ptr voidptr, ctx vphp.Context) voi
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.bootstrap_file(arg_0)
     return voidptr(res)
 }
@@ -291,24 +264,23 @@ pub fn vphp_wrap_vslim_cli_app_bootstrap_dir(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimCliApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.bootstrap_dir(arg_0)
     return voidptr(res)
 }
+const vslim_cli_app_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_cli_app_get_prop,
+    write_handler: vslim_cli_app_set_prop,
+    sync_handler: vslim_cli_app_sync_props,
+    new_raw: vslim_cli_app_new_raw,
+    cleanup_raw: vslim_cli_app_cleanup_raw,
+    free_raw: vslim_cli_app_free_raw,
+    init_php_state: vslim_cli_app_init_php_state
+)
+
 @[export: 'vslim_cli_app_handlers']
 pub fn vslim_cli_app_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_cli_app_get_prop,
-        write_handler: vslim_cli_app_set_prop,
-        sync_handler: vslim_cli_app_sync_props,
-        new_raw: vslim_cli_app_new_raw,
-        cleanup_raw: vslim_cli_app_cleanup_raw,
-        free_raw: vslim_cli_app_free_raw,
-        init_php_state: vslim_cli_app_init_php_state
-    )
+    return vslim_cli_app_class_handlers
 }
 fn vslim_cli_app_init_php_state(ptr voidptr) {
     unsafe {

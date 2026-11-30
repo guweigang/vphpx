@@ -157,9 +157,9 @@ pub fn (req &VSlimPsr7ServerRequest) build_psr7_server_request_value() vphp.PhpV
 	unsafe {
 		bound := req.clone_with(req.method, req.request_target, req.protocol_version,
 			clone_header_values(req.headers), clone_header_names(req.header_names),
-			req.body_ref, req.uri_or_default(), req.server_params_ref,
+			req.body_reference(), req.uri_or_default(), req.server_params_ref,
 			req.cookie_params_ref, req.query_params_ref, req.uploaded_files_ref,
-			req.parsed_body_ref, req.attributes_ref)
+			req.parsed_body_ref, req.attributes_payload())
 		return vphp.bind_owned_object_value[VSlimPsr7ServerRequest](bound)
 	}
 }

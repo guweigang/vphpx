@@ -131,6 +131,18 @@ fn import_psr7_body(message vphp.PhpObject) (&VSlimPsr7Stream, vphp.PhpValue) {
 	return VSlimPsr7Stream.from_value(value), vphp.PhpValue.invalid()
 }
 
+// Materialize before handing the stream to a caller or sharing it with a copy.
+fn (r &VSlimPsr7ServerRequest) body_reference() &VSlimPsr7Stream {
+	if content := r.deferred_body {
+		unsafe {
+			mut writable := &VSlimPsr7ServerRequest(r)
+			writable.body_ref = VSlimPsr7Stream.from_content(content)
+			writable.deferred_body = none
+		}
+	}
+	return r.body_ref
+}
+
 pub fn (mut r VSlimPsr7ServerRequest) dispatch_body_is_seekable() bool {
 	if body := psr7_body_object(r, r.body_pending) {
 		mut object := body.as_object() or { return false }
@@ -177,6 +189,7 @@ pub fn (mut r VSlimPsr7ServerRequest) inspect_dispatch_body() string {
 	}) or { return '' }
 	r.body_pending.release()
 	r.body_ref = VSlimPsr7Stream.from_content(content)
+	r.deferred_body = none
 	if state := vphp.owned_object_php_state(r) {
 		state.remove('body')
 	}

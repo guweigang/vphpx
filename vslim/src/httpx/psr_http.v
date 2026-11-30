@@ -68,6 +68,9 @@ pub fn VSlimPsr7ServerRequest.from_string(method string, uri string, server_para
 }
 
 pub fn normalize_protocol_version(version string) string {
+	if version == '1.1' {
+		return version
+	}
 	trimmed := version.trim_space()
 	return if trimmed == '' { '1.1' } else { trimmed }
 }

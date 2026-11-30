@@ -100,10 +100,7 @@ pub fn vphp_wrap_vslim_logger_set_level(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'level' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_level(arg_0)
     return voidptr(res)
 }
@@ -120,10 +117,7 @@ pub fn vphp_wrap_vslim_logger_set_channel(ptr voidptr, ctx vphp.Context) voidptr
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'channel' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_channel(arg_0)
     return voidptr(res)
 }
@@ -163,12 +157,8 @@ pub fn vphp_wrap_vslim_logger_with_context(ptr voidptr, ctx vphp.Context) voidpt
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.with_context(arg_0, arg_1)
     return voidptr(res)
 }
@@ -209,10 +199,7 @@ pub fn vphp_wrap_vslim_logger_set_output_file(ptr voidptr, ctx vphp.Context) voi
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_output_file(arg_0)
     return voidptr(res)
 }
@@ -253,12 +240,8 @@ pub fn vphp_wrap_vslim_logger_log(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'level' },
-        vphp.PhpArgMeta{ index: 1, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.log(arg_0, arg_1)
     return voidptr(res)
 }
@@ -286,10 +269,7 @@ pub fn vphp_wrap_vslim_logger_debug(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.debug(arg_0)
     return voidptr(res)
 }
@@ -315,10 +295,7 @@ pub fn vphp_wrap_vslim_logger_info(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.info(arg_0)
     return voidptr(res)
 }
@@ -344,10 +321,7 @@ pub fn vphp_wrap_vslim_logger_warn(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.warn(arg_0)
     return voidptr(res)
 }
@@ -373,10 +347,7 @@ pub fn vphp_wrap_vslim_logger_error(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.error(arg_0)
     return voidptr(res)
 }
@@ -402,10 +373,7 @@ pub fn vphp_wrap_vslim_logger_warning(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.warning(arg_0)
     return voidptr(res)
 }
@@ -431,10 +399,7 @@ pub fn vphp_wrap_vslim_logger_notice(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.notice(arg_0)
     return voidptr(res)
 }
@@ -460,10 +425,7 @@ pub fn vphp_wrap_vslim_logger_critical(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.critical(arg_0)
     return voidptr(res)
 }
@@ -489,10 +451,7 @@ pub fn vphp_wrap_vslim_logger_alert(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.alert(arg_0)
     return voidptr(res)
 }
@@ -518,10 +477,7 @@ pub fn vphp_wrap_vslim_logger_emergency(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'message' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.emergency(arg_0)
     return voidptr(res)
 }
@@ -550,16 +506,18 @@ pub fn vphp_wrap_vslim_logger_str(ptr voidptr, ctx vphp.Context)  {
     res := recv.str()
     ctx.return().v[string](res)
 }
+const vslim_logger_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_logger_get_prop,
+    write_handler: vslim_logger_set_prop,
+    sync_handler: vslim_logger_sync_props,
+    new_raw: vslim_logger_new_raw,
+    cleanup_raw: vslim_logger_cleanup_raw,
+    free_raw: vslim_logger_free_raw
+)
+
 @[export: 'vslim_logger_handlers']
 pub fn vslim_logger_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_logger_get_prop,
-        write_handler: vslim_logger_set_prop,
-        sync_handler: vslim_logger_sync_props,
-        new_raw: vslim_logger_new_raw,
-        cleanup_raw: vslim_logger_cleanup_raw,
-        free_raw: vslim_logger_free_raw
-    )
+    return vslim_logger_class_handlers
 }
 pub fn VSlimLogger.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__log__logger_ce)
@@ -665,10 +623,7 @@ pub fn vphp_wrap_vslim_psr_logger_set_level(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimPsrLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'level' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_level(arg_0)
     return voidptr(res)
 }
@@ -677,10 +632,7 @@ pub fn vphp_wrap_vslim_psr_logger_set_channel(ptr voidptr, ctx vphp.Context) voi
     mut recv := unsafe { &VSlimPsrLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'channel' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_channel(arg_0)
     return voidptr(res)
 }
@@ -704,12 +656,8 @@ pub fn vphp_wrap_vslim_psr_logger_with_context(ptr voidptr, ctx vphp.Context) vo
     mut recv := unsafe { &VSlimPsrLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.with_context(arg_0, arg_1)
     return voidptr(res)
 }
@@ -726,10 +674,7 @@ pub fn vphp_wrap_vslim_psr_logger_set_output_file(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimPsrLogger(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_output_file(arg_0)
     return voidptr(res)
 }
@@ -966,16 +911,18 @@ pub fn vphp_wrap_vslim_psr_logger_str(ptr voidptr, ctx vphp.Context)  {
     res := recv.str()
     ctx.return().v[string](res)
 }
+const vslim_psr_logger_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_psr_logger_get_prop,
+    write_handler: vslim_psr_logger_set_prop,
+    sync_handler: vslim_psr_logger_sync_props,
+    new_raw: vslim_psr_logger_new_raw,
+    cleanup_raw: vslim_psr_logger_cleanup_raw,
+    free_raw: vslim_psr_logger_free_raw
+)
+
 @[export: 'vslim_psr_logger_handlers']
 pub fn vslim_psr_logger_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_psr_logger_get_prop,
-        write_handler: vslim_psr_logger_set_prop,
-        sync_handler: vslim_psr_logger_sync_props,
-        new_raw: vslim_psr_logger_new_raw,
-        cleanup_raw: vslim_psr_logger_cleanup_raw,
-        free_raw: vslim_psr_logger_free_raw
-    )
+    return vslim_psr_logger_class_handlers
 }
 pub fn VSlimPsrLogger.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__log__psrlogger_ce)
@@ -1097,16 +1044,18 @@ pub fn vphp_wrap_vslim_log_level_all(ctx vphp.Context)  {
     res := VSlimLogLevel.all()
     ctx.return().v[map[string]string](res)
 }
+const vslim_log_level_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_log_level_get_prop,
+    write_handler: vslim_log_level_set_prop,
+    sync_handler: vslim_log_level_sync_props,
+    new_raw: vslim_log_level_new_raw,
+    cleanup_raw: vslim_log_level_cleanup_raw,
+    free_raw: vslim_log_level_free_raw
+)
+
 @[export: 'vslim_log_level_handlers']
 pub fn vslim_log_level_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_log_level_get_prop,
-        write_handler: vslim_log_level_set_prop,
-        sync_handler: vslim_log_level_sync_props,
-        new_raw: vslim_log_level_new_raw,
-        cleanup_raw: vslim_log_level_cleanup_raw,
-        free_raw: vslim_log_level_free_raw
-    )
+    return vslim_log_level_class_handlers
 }
 pub fn VSlimLogLevel.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__log__level_ce)

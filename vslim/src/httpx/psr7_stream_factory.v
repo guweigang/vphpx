@@ -153,7 +153,10 @@ pub fn (s &VSlimPsr7Stream) stream_string() string {
 }
 
 fn default_psr7_stream_metadata() map[string]string {
-	return psr7_stream_metadata_for('r+', '', true)
+	return {
+		'mode':     'r+'
+		'seekable': '1'
+	}
 }
 
 fn psr7_stream_metadata_for(mode string, uri string, seekable bool) map[string]string {

@@ -107,16 +107,18 @@ pub fn vphp_wrap_vslim_vhttpd_client_request_frames(ptr voidptr, ctx vphp.Contex
     res := recv.request_frames(arg_0, arg_1)
     ctx.return().v[vphp.PhpArray](res)
 }
+const vslim_vhttpd_client_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_vhttpd_client_get_prop,
+    write_handler: vslim_vhttpd_client_set_prop,
+    sync_handler: vslim_vhttpd_client_sync_props,
+    new_raw: vslim_vhttpd_client_new_raw,
+    cleanup_raw: vslim_vhttpd_client_cleanup_raw,
+    free_raw: vslim_vhttpd_client_free_raw
+)
+
 @[export: 'vslim_vhttpd_client_handlers']
 pub fn vslim_vhttpd_client_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_vhttpd_client_get_prop,
-        write_handler: vslim_vhttpd_client_set_prop,
-        sync_handler: vslim_vhttpd_client_sync_props,
-        new_raw: vslim_vhttpd_client_new_raw,
-        cleanup_raw: vslim_vhttpd_client_cleanup_raw,
-        free_raw: vslim_vhttpd_client_free_raw
-    )
+    return vslim_vhttpd_client_class_handlers
 }
 pub fn VSlimVhttpdClient.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__vhttpd__client_ce)

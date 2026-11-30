@@ -90,12 +90,8 @@ pub fn vphp_wrap_vslim_testing_harness_with_service(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.with_service(arg_0, arg_1)
     return voidptr(res)
 }
@@ -121,10 +117,7 @@ pub fn vphp_wrap_vslim_testing_harness_with_config(ptr voidptr, ctx vphp.Context
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.with_config(arg_0)
     return voidptr(res)
 }
@@ -133,10 +126,7 @@ pub fn vphp_wrap_vslim_testing_harness_with_config_text(ptr voidptr, ctx vphp.Co
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'text' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.with_config_text(arg_0)
     return voidptr(res)
 }
@@ -145,12 +135,8 @@ pub fn vphp_wrap_vslim_testing_harness_with_cookie(ptr voidptr, ctx vphp.Context
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.with_cookie(arg_0, arg_1)
     return voidptr(res)
 }
@@ -159,10 +145,7 @@ pub fn vphp_wrap_vslim_testing_harness_without_cookie(ptr voidptr, ctx vphp.Cont
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.without_cookie(arg_0)
     return voidptr(res)
 }
@@ -187,10 +170,7 @@ pub fn vphp_wrap_vslim_testing_harness_with_session(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'values' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.with_session(arg_0)
     return voidptr(res)
 }
@@ -199,10 +179,7 @@ pub fn vphp_wrap_vslim_testing_harness_acting_as(ptr voidptr, ctx vphp.Context) 
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'userId' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.acting_as(arg_0)
     return voidptr(res)
 }
@@ -229,14 +206,9 @@ pub fn vphp_wrap_vslim_testing_harness_json_request(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'method' },
-        vphp.PhpArgMeta{ index: 1, name: 'uri' },
-        vphp.PhpArgMeta{ index: 2, name: 'payload' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.json_request(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -278,14 +250,9 @@ pub fn vphp_wrap_vslim_testing_harness_handle_json(ptr voidptr, ctx vphp.Context
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'method' },
-        vphp.PhpArgMeta{ index: 1, name: 'uri' },
-        vphp.PhpArgMeta{ index: 2, name: 'payload' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.handle_json(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -294,14 +261,9 @@ pub fn vphp_wrap_vslim_testing_harness_dispatch_json(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'method' },
-        vphp.PhpArgMeta{ index: 1, name: 'uri' },
-        vphp.PhpArgMeta{ index: 2, name: 'payload' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.dispatch_json(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -310,10 +272,7 @@ pub fn vphp_wrap_vslim_testing_harness_response_status(ptr voidptr, ctx vphp.Con
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'response' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.response_status(arg_0)
     ctx.return().v[int](res)
 }
@@ -322,12 +281,8 @@ pub fn vphp_wrap_vslim_testing_harness_response_header(ptr voidptr, ctx vphp.Con
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'response' },
-        vphp.PhpArgMeta{ index: 1, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.response_header(arg_0, arg_1)
     ctx.return().v[string](res)
 }
@@ -336,10 +291,7 @@ pub fn vphp_wrap_vslim_testing_harness_response_body(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'response' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.response_body(arg_0)
     ctx.return().v[string](res)
 }
@@ -348,10 +300,7 @@ pub fn vphp_wrap_vslim_testing_harness_response_json(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'response' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.response_json(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -360,12 +309,8 @@ pub fn vphp_wrap_vslim_testing_harness_assert_status(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'response' },
-        vphp.PhpArgMeta{ index: 1, name: 'expected' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[int]()
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[int](1)
     res := recv.assert_status(arg_0, arg_1)
     return voidptr(res)
 }
@@ -374,14 +319,9 @@ pub fn vphp_wrap_vslim_testing_harness_assert_header(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'response' },
-        vphp.PhpArgMeta{ index: 1, name: 'name' },
-        vphp.PhpArgMeta{ index: 2, name: 'expected' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).as_v[string]()
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.v_arg[string](2)
     res := recv.assert_header(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -390,12 +330,8 @@ pub fn vphp_wrap_vslim_testing_harness_assert_body_contains(ptr voidptr, ctx vph
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'response' },
-        vphp.PhpArgMeta{ index: 1, name: 'needle' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.assert_body_contains(arg_0, arg_1)
     return voidptr(res)
 }
@@ -422,10 +358,7 @@ pub fn vphp_wrap_vslim_testing_harness_get(ptr voidptr, ctx vphp.Context) voidpt
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'uri' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.get(arg_0)
     return voidptr(res)
 }
@@ -434,10 +367,7 @@ pub fn vphp_wrap_vslim_testing_harness_get_json(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'uri' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.get_json(arg_0)
     return voidptr(res)
 }
@@ -462,12 +392,8 @@ pub fn vphp_wrap_vslim_testing_harness_post_json(ptr voidptr, ctx vphp.Context) 
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'uri' },
-        vphp.PhpArgMeta{ index: 1, name: 'payload' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.post_json(arg_0, arg_1)
     return voidptr(res)
 }
@@ -492,12 +418,8 @@ pub fn vphp_wrap_vslim_testing_harness_put_json(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'uri' },
-        vphp.PhpArgMeta{ index: 1, name: 'payload' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.put_json(arg_0, arg_1)
     return voidptr(res)
 }
@@ -522,12 +444,8 @@ pub fn vphp_wrap_vslim_testing_harness_patch_json(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'uri' },
-        vphp.PhpArgMeta{ index: 1, name: 'payload' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.patch_json(arg_0, arg_1)
     return voidptr(res)
 }
@@ -552,25 +470,23 @@ pub fn vphp_wrap_vslim_testing_harness_delete_json(ptr voidptr, ctx vphp.Context
     mut recv := unsafe { &VSlimTestingHarness(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'uri' },
-        vphp.PhpArgMeta{ index: 1, name: 'payload' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.delete_json(arg_0, arg_1)
     return voidptr(res)
 }
+const vslim_testing_harness_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_testing_harness_get_prop,
+    write_handler: vslim_testing_harness_set_prop,
+    sync_handler: vslim_testing_harness_sync_props,
+    new_raw: vslim_testing_harness_new_raw,
+    cleanup_raw: vslim_testing_harness_cleanup_raw,
+    free_raw: vslim_testing_harness_free_raw
+)
+
 @[export: 'vslim_testing_harness_handlers']
 pub fn vslim_testing_harness_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_testing_harness_get_prop,
-        write_handler: vslim_testing_harness_set_prop,
-        sync_handler: vslim_testing_harness_sync_props,
-        new_raw: vslim_testing_harness_new_raw,
-        cleanup_raw: vslim_testing_harness_cleanup_raw,
-        free_raw: vslim_testing_harness_free_raw
-    )
+    return vslim_testing_harness_class_handlers
 }
 pub fn VSlimTestingHarness.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__testing__harness_ce)

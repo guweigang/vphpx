@@ -34,6 +34,44 @@ echo $res2->header('x-request-id') . '|' . $res2->header('x-trace-id') . '|' . $
 $resp = new VSlim\VHttpd\Response(200, 'ok', 'text/plain; charset=utf-8');
 $resp->withRequestId('rid-7')->withTraceId('trace-7');
 echo $resp->header('x-request-id') . '|' . $resp->header('x-trace-id') . '|' . $resp->header('x-vhttpd-trace-id') . PHP_EOL;
+
+$priority = new VSlim\VHttpd\Request('GET', '/ids?request_id=query-rid&trace_id=query-trace', '');
+$priority->setAttributes(['request_id' => 'attr-rid', 'trace_id' => 'attr-trace']);
+$priorityResult = $app->dispatchRequest($priority);
+if ($priority->requestId() !== 'attr-rid' || $priority->traceId() !== 'query-trace'
+    || $priorityResult->header('x-request-id') !== 'attr-rid'
+    || $priorityResult->header('x-vhttpd-trace-id') !== 'query-trace') {
+    throw new RuntimeException('request and trace IDs changed attribute and query precedence');
+}
+
+$stored = new VSlim\VHttpd\Request('GET', '/ids', '');
+$stored->setQuery(['request_id' => 'stored-rid', 'trace_id' => 'stored-trace']);
+if ($stored->requestId() !== 'stored-rid' || $stored->traceId() !== 'stored-trace') {
+    throw new RuntimeException('trace IDs ignored the authoritative stored query');
+}
+$stored->rawPath = '/ids?trace_id=updated%3Ftrace&trace_id=ignored&request_id=new-rid';
+if ($stored->requestId() !== 'new-rid' || $stored->traceId() !== 'updated?trace') {
+    throw new RuntimeException('trace IDs reused stale query data after a raw target change');
+}
+
+$protect = new VSlim\App();
+$protect->get('/keep', static fn () => (new VSlim\VHttpd\Response(200, 'ok', 'text/plain'))
+    ->setHeader('X-Request-ID', '')->setHeader('x-trace-id', 'handler-trace'));
+$kept = $protect->dispatchEnvelope([
+    'method' => 'GET',
+    'path' => '/keep?trace_id=query&request_id=query-rid',
+    'headers' => ['x-request-id' => 'header-rid', 'x-trace-id' => 'header-trace', 'x-vhttpd-trace-id' => 'worker-trace'],
+]);
+if (!$kept->hasHeader('x-request-id') || $kept->header('x-request-id') !== ''
+    || $kept->header('x-trace-id') !== 'handler-trace'
+    || $kept->header('x-vhttpd-trace-id') !== 'worker-trace') {
+    throw new RuntimeException('trace propagation overwrote an existing header or lost header precedence');
+}
+$empty = $app->dispatch('GET', '/ids?other=value');
+if ($empty->hasHeader('x-request-id') || $empty->hasHeader('x-trace-id')
+    || $empty->hasHeader('x-vhttpd-trace-id')) {
+    throw new RuntimeException('trace propagation created headers without IDs');
+}
 ?>
 --EXPECT--
 200|{"rid":"hdr-rid","tid":"hdr-trace"}

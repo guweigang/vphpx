@@ -60,10 +60,7 @@ pub fn vphp_wrap_vslim_config_load(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.load(arg_0)
     return voidptr(res)
 }
@@ -72,10 +69,7 @@ pub fn vphp_wrap_vslim_config_load_dir(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.load_dir(arg_0)
     return voidptr(res)
 }
@@ -84,10 +78,7 @@ pub fn vphp_wrap_vslim_config_load_text(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'text' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.load_text(arg_0)
     return voidptr(res)
 }
@@ -96,10 +87,7 @@ pub fn vphp_wrap_vslim_config_merge_file(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.merge_file(arg_0)
     return voidptr(res)
 }
@@ -108,10 +96,7 @@ pub fn vphp_wrap_vslim_config_merge_dir(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.merge_dir(arg_0)
     return voidptr(res)
 }
@@ -120,10 +105,7 @@ pub fn vphp_wrap_vslim_config_merge_text(ptr voidptr, ctx vphp.Context) voidptr 
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'text' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.merge_text(arg_0)
     return voidptr(res)
 }
@@ -148,10 +130,7 @@ pub fn vphp_wrap_vslim_config_has(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has(arg_0)
     ctx.return().v[bool](res)
 }
@@ -224,10 +203,7 @@ pub fn vphp_wrap_vslim_config_get_string_list(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.get_string_list(arg_0)
     ctx.return().v[[]string](res)
 }
@@ -303,16 +279,18 @@ pub fn vphp_wrap_vslim_config_all_json(ptr voidptr, ctx vphp.Context)  {
     res := recv.all_json()
     ctx.return().v[string](res)
 }
+const vslim_config_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_config_get_prop,
+    write_handler: vslim_config_set_prop,
+    sync_handler: vslim_config_sync_props,
+    new_raw: vslim_config_new_raw,
+    cleanup_raw: vslim_config_cleanup_raw,
+    free_raw: vslim_config_free_raw
+)
+
 @[export: 'vslim_config_handlers']
 pub fn vslim_config_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_config_get_prop,
-        write_handler: vslim_config_set_prop,
-        sync_handler: vslim_config_sync_props,
-        new_raw: vslim_config_new_raw,
-        cleanup_raw: vslim_config_cleanup_raw,
-        free_raw: vslim_config_free_raw
-    )
+    return vslim_config_class_handlers
 }
 pub fn VSlimConfig.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__config_ce)

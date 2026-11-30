@@ -154,10 +154,7 @@ pub fn vphp_wrap_vslim_web_socket_app_forget(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'connOrId' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.forget(arg_0)
     return voidptr(res)
 }
@@ -166,10 +163,7 @@ pub fn vphp_wrap_vslim_web_socket_app_has_connection(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'connOrId' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.has_connection(arg_0)
     ctx.return().v[bool](res)
 }
@@ -178,12 +172,8 @@ pub fn vphp_wrap_vslim_web_socket_app_join(ptr voidptr, ctx vphp.Context) voidpt
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'room' },
-        vphp.PhpArgMeta{ index: 1, name: 'connOrId' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.join(arg_0, arg_1)
     return voidptr(res)
 }
@@ -192,12 +182,8 @@ pub fn vphp_wrap_vslim_web_socket_app_leave(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'room' },
-        vphp.PhpArgMeta{ index: 1, name: 'connOrId' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.leave(arg_0, arg_1)
     return voidptr(res)
 }
@@ -206,10 +192,7 @@ pub fn vphp_wrap_vslim_web_socket_app_members(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'room' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.members(arg_0)
     ctx.return().v[[]string](res)
 }
@@ -226,10 +209,7 @@ pub fn vphp_wrap_vslim_web_socket_app_rooms_for(ptr voidptr, ctx vphp.Context)  
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'connOrId' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.rooms_for(arg_0)
     ctx.return().v[[]string](res)
 }
@@ -238,12 +218,8 @@ pub fn vphp_wrap_vslim_web_socket_app_send_to(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'connOrId' },
-        vphp.PhpArgMeta{ index: 1, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.send_to(arg_0, arg_1)
     ctx.return().v[bool](res)
 }
@@ -252,14 +228,9 @@ pub fn vphp_wrap_vslim_web_socket_app_broadcast(ptr voidptr, ctx vphp.Context)  
     mut recv := unsafe { &VSlimWebSocketApp(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'data' },
-        vphp.PhpArgMeta{ index: 1, name: 'room' },
-        vphp.PhpArgMeta{ index: 2, name: 'exceptId' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.v_arg[string](2)
     res := recv.broadcast(arg_0, arg_1, arg_2)
     ctx.return().v[int](res)
 }
@@ -303,17 +274,19 @@ pub fn vphp_wrap_vslim_web_socket_app_handle_websocket(ptr voidptr, ctx vphp.Con
     res := recv.handle_websocket(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_web_socket_app_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_web_socket_app_get_prop,
+    write_handler: vslim_web_socket_app_set_prop,
+    sync_handler: vslim_web_socket_app_sync_props,
+    new_raw: vslim_web_socket_app_new_raw,
+    cleanup_raw: vslim_web_socket_app_cleanup_raw,
+    free_raw: vslim_web_socket_app_free_raw,
+    init_php_state: vslim_web_socket_app_init_php_state
+)
+
 @[export: 'vslim_web_socket_app_handlers']
 pub fn vslim_web_socket_app_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_web_socket_app_get_prop,
-        write_handler: vslim_web_socket_app_set_prop,
-        sync_handler: vslim_web_socket_app_sync_props,
-        new_raw: vslim_web_socket_app_new_raw,
-        cleanup_raw: vslim_web_socket_app_cleanup_raw,
-        free_raw: vslim_web_socket_app_free_raw,
-        init_php_state: vslim_web_socket_app_init_php_state
-    )
+    return vslim_web_socket_app_class_handlers
 }
 fn vslim_web_socket_app_init_php_state(ptr voidptr) {
     unsafe {

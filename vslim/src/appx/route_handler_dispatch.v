@@ -93,6 +93,66 @@ fn (app &VSlimApp) bind_route_target_if_supported(target vphp.PhpValue) {
 	supportx.bind_to_app(target, app_value)
 }
 
+fn (app &VSlimApp) dispatch_native_route_closure(req &httpx.VSlimRequest, method string, path string, matched routex.RouteDispatchMatch) ?httpx.VSlimResponse {
+	registered := app.route_registration(matched.index, matched.route.handler_ref)
+	if !registered.to_zval().is_closure() || vphp.PhpException.has_current() {
+		return none
+	}
+	_, invalid_request := app.request_validation_terminal_meta(req)
+	if invalid_request {
+		return none
+	}
+	mut handler := registered.owned()
+	callback := vphp.PhpCallable.borrowed_zbox(handler.to_borrowed_zbox())
+	mut argument := if req.method == method && req.query.len == 0 {
+		httpx.VSlimPsr7ServerRequest.from_vslim_request_value(req, matched.route_params,
+			defer_route_attributes: true, owned_route_params: true)
+	} else {
+		mut dispatch_req := *req
+		dispatch_req.method = method
+		// Keep the query normalization of the native request snapshot without copying its maps.
+		if req.query.len > 0 {
+			dispatch_req.query_string = req.query_string_value()
+		}
+		httpx.VSlimPsr7ServerRequest.from_vslim_request_value(&dispatch_req, matched.route_params,
+			defer_route_attributes: true, owned_route_params: true)
+	}
+	mut result := callback.invoke_one(argument)
+	raw := routex.route_handler_response(mut result)
+	argument.release()
+	handler.release()
+	result_type := raw.type_id()
+	if result_type == .null || result_type == .undef {
+		return app.finalize_native_route_closure(req, method, path, matched.route_params, none,
+			false)
+	}
+	response, imported := httpx.VSlimResponse.from_route_result(raw)
+	// Check after middleware here because user code can register it during dispatch.
+	if imported && app.after_middlewares.len == 0 && !app.group_after_middle.has_matching(path) {
+		return response.normalize_owned_facade()
+	}
+	return app.finalize_native_route_closure(req, method, path, matched.route_params, response,
+		imported)
+}
+
+fn (app &VSlimApp) finalize_native_route_closure(req &httpx.VSlimRequest, method string, path string, route_params map[string]string, response ?httpx.VSlimResponse, imported bool) httpx.VSlimResponse {
+	mut dispatch_req := *req
+	dispatch_req.method = method
+	mut payload := httpx.vslim_request_build_value(&dispatch_req, route_params)
+	defer { payload.release() }
+	ctx := middlewarex.PipelineRequestContext.from_value(path, payload, route_params)
+	initial := if response_value := response {
+		if imported {
+			response_value
+		} else {
+			app.error_response_from_context(ctx, 500, 'Invalid route response', 'invalid_response')
+		}
+	} else {
+		app.run_not_found_core_with_context(ctx)
+	}
+	return app.finalize_with_after_middlewares(ctx, initial)
+}
+
 fn (app &VSlimApp) dispatch_route_handler(handler vphp.PhpValue, payload vphp.PhpValue, route_params map[string]string) !vphp.PhpValue {
 	if !handler.is_valid() {
 		return error('Invalid route handler')

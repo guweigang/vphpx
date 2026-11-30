@@ -72,10 +72,7 @@ pub fn vphp_wrap_vslim_validator_set_data(ptr voidptr, ctx vphp.Context) voidptr
     mut recv := unsafe { &VSlimValidator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'data' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set_data(arg_0)
     return voidptr(res)
 }
@@ -142,16 +139,18 @@ pub fn vphp_wrap_vslim_validator_data(ptr voidptr, ctx vphp.Context)  {
     res := recv.data()
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_validator_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_validator_get_prop,
+    write_handler: vslim_validator_set_prop,
+    sync_handler: vslim_validator_sync_props,
+    new_raw: vslim_validator_new_raw,
+    cleanup_raw: vslim_validator_cleanup_raw,
+    free_raw: vslim_validator_free_raw
+)
+
 @[export: 'vslim_validator_handlers']
 pub fn vslim_validator_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_validator_get_prop,
-        write_handler: vslim_validator_set_prop,
-        sync_handler: vslim_validator_sync_props,
-        new_raw: vslim_validator_new_raw,
-        cleanup_raw: vslim_validator_cleanup_raw,
-        free_raw: vslim_validator_free_raw
-    )
+    return vslim_validator_class_handlers
 }
 pub fn VSlimValidator.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__validate__validator_ce)

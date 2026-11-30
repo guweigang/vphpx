@@ -57,16 +57,18 @@ pub fn vslim_container_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const vslim_container_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_container_exception_get_prop,
+    write_handler: vslim_container_exception_set_prop,
+    sync_handler: vslim_container_exception_sync_props,
+    new_raw: vslim_container_exception_new_raw,
+    cleanup_raw: vslim_container_exception_cleanup_raw,
+    free_raw: vslim_container_exception_free_raw
+)
+
 @[export: 'vslim_container_exception_handlers']
 pub fn vslim_container_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_container_exception_get_prop,
-        write_handler: vslim_container_exception_set_prop,
-        sync_handler: vslim_container_exception_sync_props,
-        new_raw: vslim_container_exception_new_raw,
-        cleanup_raw: vslim_container_exception_cleanup_raw,
-        free_raw: vslim_container_exception_free_raw
-    )
+    return vslim_container_exception_class_handlers
 }
 pub fn VSlimContainerException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__container__containerexception_ce)
@@ -148,16 +150,18 @@ pub fn vslim_container_not_found_exception_sync_props(ptr voidptr, zv &C.zval) {
     _ = ptr
     _ = zv
 }
+const vslim_container_not_found_exception_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_container_not_found_exception_get_prop,
+    write_handler: vslim_container_not_found_exception_set_prop,
+    sync_handler: vslim_container_not_found_exception_sync_props,
+    new_raw: vslim_container_not_found_exception_new_raw,
+    cleanup_raw: vslim_container_not_found_exception_cleanup_raw,
+    free_raw: vslim_container_not_found_exception_free_raw
+)
+
 @[export: 'vslim_container_not_found_exception_handlers']
 pub fn vslim_container_not_found_exception_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_container_not_found_exception_get_prop,
-        write_handler: vslim_container_not_found_exception_set_prop,
-        sync_handler: vslim_container_not_found_exception_sync_props,
-        new_raw: vslim_container_not_found_exception_new_raw,
-        cleanup_raw: vslim_container_not_found_exception_cleanup_raw,
-        free_raw: vslim_container_not_found_exception_free_raw
-    )
+    return vslim_container_not_found_exception_class_handlers
 }
 pub fn VSlimContainerNotFoundException.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__container__notfoundexception_ce)
@@ -240,12 +244,8 @@ pub fn vphp_wrap_vslim_container_set(ptr voidptr, ctx vphp.Context) voidptr {
     mut recv := unsafe { &VSlimContainer(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.set(arg_0, arg_1)
     return voidptr(res)
 }
@@ -291,10 +291,7 @@ pub fn vphp_wrap_vslim_container_has(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimContainer(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has(arg_0)
     ctx.return().v[bool](res)
 }
@@ -303,24 +300,23 @@ pub fn vphp_wrap_vslim_container_get(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimContainer(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.get(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_container_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_container_get_prop,
+    write_handler: vslim_container_set_prop,
+    sync_handler: vslim_container_sync_props,
+    new_raw: vslim_container_new_raw,
+    cleanup_raw: vslim_container_cleanup_raw,
+    free_raw: vslim_container_free_raw,
+    init_php_state: vslim_container_init_php_state
+)
+
 @[export: 'vslim_container_handlers']
 pub fn vslim_container_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_container_get_prop,
-        write_handler: vslim_container_set_prop,
-        sync_handler: vslim_container_sync_props,
-        new_raw: vslim_container_new_raw,
-        cleanup_raw: vslim_container_cleanup_raw,
-        free_raw: vslim_container_free_raw,
-        init_php_state: vslim_container_init_php_state
-    )
+    return vslim_container_class_handlers
 }
 fn vslim_container_init_php_state(ptr voidptr) {
     unsafe {

@@ -22,6 +22,21 @@ $app->head('/allow/item', static function () {
 foreach (['/probe/fixed', '/probe/:id', '/root/static', '/alternate/static'] as $path) {
     echo $app->dispatch('GET', $path)->body, PHP_EOL;
 }
+$segments = new VSlim\App();
+$keptSegmentRequest = null;
+$segments->get('/a/b/:first/d/e/f/:second/h', static function ($request) use (&$keptSegmentRequest) {
+    $keptSegmentRequest ??= $request;
+    return $request->getAttribute('first', '-') . ':' . $request->getAttribute('second', '-');
+});
+if ($segments->dispatch('GET', '///a/b//d/e/f/first/h//')->body !== ':first'
+    || $segments->dispatch('GET', '/a/b/long/d/e/f/second/h')->body !== 'long:second') {
+    throw new RuntimeException('indexed route changed empty segments or long paths');
+}
+unset($segments);
+gc_collect_cycles();
+if ($keptSegmentRequest->getAttributes() !== ['first' => '', 'second' => 'first']) {
+    throw new RuntimeException('captured segments did not survive dispatch');
+}
 $head = $app->dispatch('HEAD', '/allow/item');
 echo $head->status, '|', strlen($head->body), PHP_EOL;
 foreach (['OPTIONS', 'PATCH'] as $method) {

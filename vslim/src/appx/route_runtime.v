@@ -90,7 +90,7 @@ pub fn (mut app VSlimApp) init_php_state() {
 	}
 	for index, mut route in app.routes {
 		if route.handler_ref.is_valid() {
-			state.set_value(RegistrationValues.routes.state_key(index), route.handler_ref)
+			state.set_index_value(index, route.handler_ref)
 			route.handler_ref.release()
 		}
 		if route.resource_missing_handler.is_valid() {
@@ -121,7 +121,7 @@ fn (mut app VSlimApp) add_route_with_resource_meta(method string, name string, p
 	app.route_index.add(pattern, name)
 	if state := vphp.owned_object_php_state(app) {
 		index := app.routes.len
-		state.set_value(RegistrationValues.routes.state_key(index), handler)
+		state.set_index_value(index, handler)
 		if resource_missing_handler.is_valid() {
 			state.set_callable(RegistrationValues.resource_missing.state_key(index),
 				resource_missing_handler)

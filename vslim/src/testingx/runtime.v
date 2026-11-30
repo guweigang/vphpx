@@ -30,7 +30,7 @@ fn psr7_server_request_with_testing_cookies(request &httpx.VSlimPsr7ServerReques
 		httpx.clone_header_values(request.headers), httpx.clone_header_names(request.header_names),
 		request.body_or_empty(), request.uri_or_default(), request.server_params_ref,
 		httpx.string_map_to_persistent_array(merged), request.query_params_ref,
-		request.uploaded_files_ref, request.parsed_body_ref, request.attributes_ref)
+		request.uploaded_files_ref, request.parsed_body_ref, request.attributes_payload())
 }
 
 fn (mut h VSlimTestingHarness) capture_response_cookie(response vphp.PhpValue) {
@@ -202,7 +202,7 @@ fn testing_psr7_server_request(method string, uri string, body string) &httpx.VS
 		httpx.clone_header_values(req.headers), httpx.clone_header_names(req.header_names),
 		httpx.VSlimPsr7Stream.from_content(body), req.uri_or_default(), req.server_params_ref,
 		req.cookie_params_ref, req.query_params_ref, req.uploaded_files_ref, req.parsed_body_ref,
-		req.attributes_ref)
+		req.attributes_payload())
 }
 
 fn testing_psr7_json_server_request(method string, uri string, payload vphp.PhpValue) &httpx.VSlimPsr7ServerRequest {
@@ -215,7 +215,7 @@ fn testing_psr7_json_server_request(method string, uri string, payload vphp.PhpV
 	return req.clone_with(req.method, req.request_target, req.protocol_version, headers,
 		header_names, req.body_or_empty(), req.uri_or_default(), req.server_params_ref,
 		req.cookie_params_ref, req.query_params_ref, req.uploaded_files_ref, payload.retain(),
-		req.attributes_ref)
+		req.attributes_payload())
 }
 
 @[vphp.PhpExportMethod(name: '')]

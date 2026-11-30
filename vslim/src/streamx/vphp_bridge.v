@@ -89,18 +89,11 @@ pub fn vphp_wrap_vslim_stream_response_construct(ptr voidptr, ctx vphp.Context) 
     mut recv := unsafe { &VSlimStreamResponse(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'streamType' },
-        vphp.PhpArgMeta{ index: 1, name: 'chunks' },
-        vphp.PhpArgMeta{ index: 2, name: 'status' },
-        vphp.PhpArgMeta{ index: 3, name: 'contentType' },
-        vphp.PhpArgMeta{ index: 4, name: 'headers' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
-    arg_2 := php_args.at(2).as_v[int]()
-    arg_3 := php_args.at(3).as_v[string]()
-    arg_4 := php_args.at(4).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
+    arg_2 := ctx.ex.v_arg[int](2)
+    arg_3 := ctx.ex.v_arg[string](3)
+    arg_4 := ctx.ex.arg_value(4)
     res := recv.construct(arg_0, arg_1, arg_2, arg_3, arg_4)
     ctx.return().return_v_object[VSlimStreamResponse](res, .borrowed)
 }
@@ -108,10 +101,7 @@ pub fn vphp_wrap_vslim_stream_response_construct(ptr voidptr, ctx vphp.Context) 
 pub fn vphp_wrap_vslim_stream_response_export_text(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'chunks' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamResponse.export_text(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -160,16 +150,10 @@ pub fn vphp_wrap_vslim_stream_response_export_text_stream(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_stream_response_export_text_with(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'chunks' },
-        vphp.PhpArgMeta{ index: 1, name: 'status' },
-        vphp.PhpArgMeta{ index: 2, name: 'contentType' },
-        vphp.PhpArgMeta{ index: 3, name: 'headers' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[int]()
-    arg_2 := php_args.at(2).as_v[string]()
-    arg_3 := php_args.at(3).value
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[int](1)
+    arg_2 := ctx.ex.v_arg[string](2)
+    arg_3 := ctx.ex.arg_value(3)
     res := VSlimStreamResponse.export_text_with(arg_0, arg_1, arg_2, arg_3)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -177,10 +161,7 @@ pub fn vphp_wrap_vslim_stream_response_export_text_with(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_stream_response_export_sse(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'events' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamResponse.export_sse(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -210,14 +191,9 @@ pub fn vphp_wrap_vslim_stream_response_export_sse_from(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_stream_response_export_sse_with(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'events' },
-        vphp.PhpArgMeta{ index: 1, name: 'status' },
-        vphp.PhpArgMeta{ index: 2, name: 'headers' },
-    ])
-    arg_0 := php_args.at(0).value
-    arg_1 := php_args.at(1).as_v[int]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.arg_value(0)
+    arg_1 := ctx.ex.v_arg[int](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := VSlimStreamResponse.export_sse_with(arg_0, arg_1, arg_2)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -226,10 +202,7 @@ pub fn vphp_wrap_vslim_stream_response_header(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimStreamResponse(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.header(arg_0)
     ctx.return().v[string](res)
 }
@@ -262,10 +235,7 @@ pub fn vphp_wrap_vslim_stream_response_has_header(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimStreamResponse(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.has_header(arg_0)
     ctx.return().v[bool](res)
 }
@@ -274,12 +244,8 @@ pub fn vphp_wrap_vslim_stream_response_set_header(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimStreamResponse(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.set_header(arg_0, arg_1)
     return voidptr(res)
 }
@@ -288,10 +254,7 @@ pub fn vphp_wrap_vslim_stream_response_set_status(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimStreamResponse(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'status' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_status(arg_0)
     return voidptr(res)
 }
@@ -300,10 +263,7 @@ pub fn vphp_wrap_vslim_stream_response_set_content_type(ptr voidptr, ctx vphp.Co
     mut recv := unsafe { &VSlimStreamResponse(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'contentType' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_content_type(arg_0)
     return voidptr(res)
 }
@@ -312,10 +272,7 @@ pub fn vphp_wrap_vslim_stream_response_set_chunks(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimStreamResponse(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'chunks' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.set_chunks(arg_0)
     return voidptr(res)
 }
@@ -327,16 +284,18 @@ pub fn vphp_wrap_vslim_stream_response_chunks(ptr voidptr, ctx vphp.Context)  {
     res := recv.chunks()
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_stream_response_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_stream_response_get_prop,
+    write_handler: vslim_stream_response_set_prop,
+    sync_handler: vslim_stream_response_sync_props,
+    new_raw: vslim_stream_response_new_raw,
+    cleanup_raw: vslim_stream_response_cleanup_raw,
+    free_raw: vslim_stream_response_free_raw
+)
+
 @[export: 'vslim_stream_response_handlers']
 pub fn vslim_stream_response_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_stream_response_get_prop,
-        write_handler: vslim_stream_response_set_prop,
-        sync_handler: vslim_stream_response_sync_props,
-        new_raw: vslim_stream_response_new_raw,
-        cleanup_raw: vslim_stream_response_cleanup_raw,
-        free_raw: vslim_stream_response_free_raw
-    )
+    return vslim_stream_response_class_handlers
 }
 pub fn VSlimStreamResponse.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__stream__response_ce)
@@ -410,23 +369,22 @@ pub fn vslim_stream_ndjson_decoder_sync_props(ptr voidptr, zv &C.zval) {
 pub fn vphp_wrap_vslim_stream_ndjson_decoder_decode(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'stream' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamNdjsonDecoder.decode(arg_0)
     ctx.return().v[vphp.PhpArray](res)
 }
+const vslim_stream_ndjson_decoder_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_stream_ndjson_decoder_get_prop,
+    write_handler: vslim_stream_ndjson_decoder_set_prop,
+    sync_handler: vslim_stream_ndjson_decoder_sync_props,
+    new_raw: vslim_stream_ndjson_decoder_new_raw,
+    cleanup_raw: vslim_stream_ndjson_decoder_cleanup_raw,
+    free_raw: vslim_stream_ndjson_decoder_free_raw
+)
+
 @[export: 'vslim_stream_ndjson_decoder_handlers']
 pub fn vslim_stream_ndjson_decoder_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_stream_ndjson_decoder_get_prop,
-        write_handler: vslim_stream_ndjson_decoder_set_prop,
-        sync_handler: vslim_stream_ndjson_decoder_sync_props,
-        new_raw: vslim_stream_ndjson_decoder_new_raw,
-        cleanup_raw: vslim_stream_ndjson_decoder_cleanup_raw,
-        free_raw: vslim_stream_ndjson_decoder_free_raw
-    )
+    return vslim_stream_ndjson_decoder_class_handlers
 }
 pub fn VSlimStreamNdjsonDecoder.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__stream__ndjsondecoder_ce)
@@ -512,16 +470,18 @@ pub fn vphp_wrap_vslim_stream_sse_encoder_from_ollama(ctx vphp.Context)  {
     res := VSlimStreamSseEncoder.from_ollama(arg_0, arg_1)
     ctx.return().v[vphp.PhpArray](res)
 }
+const vslim_stream_sse_encoder_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_stream_sse_encoder_get_prop,
+    write_handler: vslim_stream_sse_encoder_set_prop,
+    sync_handler: vslim_stream_sse_encoder_sync_props,
+    new_raw: vslim_stream_sse_encoder_new_raw,
+    cleanup_raw: vslim_stream_sse_encoder_cleanup_raw,
+    free_raw: vslim_stream_sse_encoder_free_raw
+)
+
 @[export: 'vslim_stream_sse_encoder_handlers']
 pub fn vslim_stream_sse_encoder_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_stream_sse_encoder_get_prop,
-        write_handler: vslim_stream_sse_encoder_set_prop,
-        sync_handler: vslim_stream_sse_encoder_sync_props,
-        new_raw: vslim_stream_sse_encoder_new_raw,
-        cleanup_raw: vslim_stream_sse_encoder_cleanup_raw,
-        free_raw: vslim_stream_sse_encoder_free_raw
-    )
+    return vslim_stream_sse_encoder_class_handlers
 }
 pub fn VSlimStreamSseEncoder.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__stream__sseencoder_ce)
@@ -678,10 +638,7 @@ pub fn vphp_wrap_vslim_stream_ollama_client_from_config(ctx vphp.Context) voidpt
 pub fn vphp_wrap_vslim_stream_ollama_client_from_app(ctx vphp.Context) voidptr {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'app' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamOllamaClient.from_app(arg_0)
     return voidptr(res)
 }
@@ -736,10 +693,7 @@ pub fn vphp_wrap_vslim_stream_ollama_client_text_response_from_request(ptr voidp
     mut recv := unsafe { &VSlimStreamOllamaClient(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'requestPayload' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.text_response_from_request(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -748,10 +702,7 @@ pub fn vphp_wrap_vslim_stream_ollama_client_sse_response_from_request(ptr voidpt
     mut recv := unsafe { &VSlimStreamOllamaClient(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'requestPayload' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.sse_response_from_request(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -775,10 +726,7 @@ pub fn vphp_wrap_vslim_stream_ollama_client_payload_from_request(ptr voidptr, ct
     mut recv := unsafe { &VSlimStreamOllamaClient(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'requestPayload' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.payload_from_request(arg_0)
     ctx.return().v[vphp.PhpArray](res)
 }
@@ -821,10 +769,7 @@ pub fn vphp_wrap_vslim_stream_ollama_client_upstream_text_plan_from_request(ptr 
     mut recv := unsafe { &VSlimStreamOllamaClient(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'requestPayload' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.upstream_text_plan_from_request(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -833,10 +778,7 @@ pub fn vphp_wrap_vslim_stream_ollama_client_upstream_sse_plan_from_request(ptr v
     mut recv := unsafe { &VSlimStreamOllamaClient(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'requestPayload' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.upstream_sse_plan_from_request(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -856,16 +798,18 @@ pub fn vphp_wrap_vslim_stream_ollama_client_upstream_plan_from_request(ptr voidp
     res := recv.upstream_plan_from_request(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_stream_ollama_client_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_stream_ollama_client_get_prop,
+    write_handler: vslim_stream_ollama_client_set_prop,
+    sync_handler: vslim_stream_ollama_client_sync_props,
+    new_raw: vslim_stream_ollama_client_new_raw,
+    cleanup_raw: vslim_stream_ollama_client_cleanup_raw,
+    free_raw: vslim_stream_ollama_client_free_raw
+)
+
 @[export: 'vslim_stream_ollama_client_handlers']
 pub fn vslim_stream_ollama_client_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_stream_ollama_client_get_prop,
-        write_handler: vslim_stream_ollama_client_set_prop,
-        sync_handler: vslim_stream_ollama_client_sync_props,
-        new_raw: vslim_stream_ollama_client_new_raw,
-        cleanup_raw: vslim_stream_ollama_client_cleanup_raw,
-        free_raw: vslim_stream_ollama_client_free_raw
-    )
+    return vslim_stream_ollama_client_class_handlers
 }
 pub fn VSlimStreamOllamaClient.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__stream__ollamaclient_ce)
@@ -939,10 +883,7 @@ pub fn vslim_stream_factory_sync_props(ptr voidptr, zv &C.zval) {
 pub fn vphp_wrap_vslim_stream_factory_export_text(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'chunks' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamFactory.export_text(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -970,10 +911,7 @@ pub fn vphp_wrap_vslim_stream_factory_text_with(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_stream_factory_export_sse(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'events' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamFactory.export_sse(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1043,10 +981,7 @@ pub fn vphp_wrap_vslim_stream_factory_dispatch_response(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_stream_factory_ollama_text(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'requestPayload' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamFactory.ollama_text(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1070,10 +1005,7 @@ pub fn vphp_wrap_vslim_stream_factory_ollama_text_with(ctx vphp.Context)  {
 pub fn vphp_wrap_vslim_stream_factory_ollama_sse(ctx vphp.Context)  {
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'requestPayload' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := VSlimStreamFactory.ollama_sse(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1093,16 +1025,18 @@ pub fn vphp_wrap_vslim_stream_factory_ollama_sse_with(ctx vphp.Context)  {
     res := VSlimStreamFactory.ollama_sse_with(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_stream_factory_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_stream_factory_get_prop,
+    write_handler: vslim_stream_factory_set_prop,
+    sync_handler: vslim_stream_factory_sync_props,
+    new_raw: vslim_stream_factory_new_raw,
+    cleanup_raw: vslim_stream_factory_cleanup_raw,
+    free_raw: vslim_stream_factory_free_raw
+)
+
 @[export: 'vslim_stream_factory_handlers']
 pub fn vslim_stream_factory_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_stream_factory_get_prop,
-        write_handler: vslim_stream_factory_set_prop,
-        sync_handler: vslim_stream_factory_sync_props,
-        new_raw: vslim_stream_factory_new_raw,
-        cleanup_raw: vslim_stream_factory_cleanup_raw,
-        free_raw: vslim_stream_factory_free_raw
-    )
+    return vslim_stream_factory_class_handlers
 }
 pub fn VSlimStreamFactory.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__stream__factory_ce)

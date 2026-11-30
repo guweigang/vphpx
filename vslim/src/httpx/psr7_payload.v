@@ -31,13 +31,7 @@ pub fn clone_parsed_body_ref(value vphp.PhpValue) vphp.PhpValue {
 }
 
 pub fn string_map_to_persistent_array(values map[string]string) vphp.PhpArray {
-	mut out := vphp.PhpArray.empty()
-	for key, value in values {
-		out.string(key, value)
-	}
-	persistent := out.retain()
-	out.release()
-	return persistent
+	return vphp.PhpArray.persistent_strings(values)
 }
 
 fn psr7_persistent_array(value vphp.PhpArray) vphp.PhpArray {
@@ -67,10 +61,7 @@ pub fn persistent_array_to_string_map(value vphp.PhpArray) map[string]string {
 }
 
 pub fn empty_persistent_array() vphp.PhpArray {
-	mut out := vphp.PhpArray.empty()
-	persistent := out.retain()
-	out.release()
-	return persistent
+	return vphp.PhpArray.new_persistent()
 }
 
 pub fn empty_persistent_array_value() vphp.PhpValue {

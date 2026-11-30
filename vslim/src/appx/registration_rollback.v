@@ -194,7 +194,13 @@ fn (mut app VSlimApp) rollback_registration(lengths AppRegistrationLengths) {
 	// Destructors may call into the app again. Keep removed entries alive until
 	// their PHP slots, route indexes and middleware metadata have been trimmed.
 	if state := vphp.owned_object_php_state(app) {
-		remove_registration_values(state, removed, .routes, lengths.routes, app.routes.len)
+		for index in lengths.routes .. app.routes.len {
+			value := state.index_value(index)
+			if value.is_valid() {
+				removed.push(value)
+				state.remove_index(index)
+			}
+		}
 		remove_registration_values(state, removed, .resource_missing, lengths.routes, app.routes.len)
 		remove_registration_values(state, removed, .websockets, lengths.websockets, app.websocket_routes.len)
 		remove_registration_values(state, removed, .before, lengths.before, app.before_middlewares.len)

@@ -48,6 +48,9 @@ pub fn VSlimEnvLoader.load(path string) map[string]string {
 		}
 		value := vslim_env_loader_normalize_value(raw[idx + 1..])
 		os.setenv(name, value, true)
+		if name == 'VSLIM_CLI_DEBUG' || name == 'VSLIM_CLI_DEBUG_FILE' {
+			vphp.debug_environment_changed()
+		}
 		mut putenv_arg := vphp.PhpString.of('${name}=${value}')
 		defer {
 			putenv_arg.release()

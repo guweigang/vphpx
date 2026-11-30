@@ -65,10 +65,7 @@ pub fn vphp_wrap_vslim_database_config_set_driver(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'driver' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_driver(arg_0)
     return voidptr(res)
 }
@@ -85,10 +82,7 @@ pub fn vphp_wrap_vslim_database_config_set_transport(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'transport' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_transport(arg_0)
     return voidptr(res)
 }
@@ -105,10 +99,7 @@ pub fn vphp_wrap_vslim_database_config_set_host(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'host' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_host(arg_0)
     return voidptr(res)
 }
@@ -125,10 +116,7 @@ pub fn vphp_wrap_vslim_database_config_set_port(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'port' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_port(arg_0)
     return voidptr(res)
 }
@@ -145,10 +133,7 @@ pub fn vphp_wrap_vslim_database_config_set_username(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'username' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_username(arg_0)
     return voidptr(res)
 }
@@ -185,10 +170,7 @@ pub fn vphp_wrap_vslim_database_config_set_database(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_database(arg_0)
     return voidptr(res)
 }
@@ -205,10 +187,7 @@ pub fn vphp_wrap_vslim_database_config_set_pool_size(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'size' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_pool_size(arg_0)
     return voidptr(res)
 }
@@ -225,10 +204,7 @@ pub fn vphp_wrap_vslim_database_config_set_pool_name(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_pool_name(arg_0)
     return voidptr(res)
 }
@@ -245,10 +221,7 @@ pub fn vphp_wrap_vslim_database_config_set_timeout_ms(ptr voidptr, ctx vphp.Cont
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'timeoutMs' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.set_timeout_ms(arg_0)
     return voidptr(res)
 }
@@ -265,10 +238,7 @@ pub fn vphp_wrap_vslim_database_config_set_upstream_socket(ptr voidptr, ctx vphp
     mut recv := unsafe { &VSlimDatabaseConfig(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'socketPath' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_upstream_socket(arg_0)
     return voidptr(res)
 }
@@ -288,16 +258,18 @@ pub fn vphp_wrap_vslim_database_config_to_json(ptr voidptr, ctx vphp.Context)  {
     res := recv.to_json()
     ctx.return().v[string](res)
 }
+const vslim_database_config_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_config_get_prop,
+    write_handler: vslim_database_config_set_prop,
+    sync_handler: vslim_database_config_sync_props,
+    new_raw: vslim_database_config_new_raw,
+    cleanup_raw: vslim_database_config_cleanup_raw,
+    free_raw: vslim_database_config_free_raw
+)
+
 @[export: 'vslim_database_config_handlers']
 pub fn vslim_database_config_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_config_get_prop,
-        write_handler: vslim_database_config_set_prop,
-        sync_handler: vslim_database_config_sync_props,
-        new_raw: vslim_database_config_new_raw,
-        cleanup_raw: vslim_database_config_cleanup_raw,
-        free_raw: vslim_database_config_free_raw
-    )
+    return vslim_database_config_class_handlers
 }
 pub fn VSlimDatabaseConfig.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__config_ce)
@@ -400,10 +372,7 @@ pub fn vphp_wrap_vslim_database_manager_execute(ptr voidptr, ctx vphp.Context)  
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.execute(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -412,10 +381,7 @@ pub fn vphp_wrap_vslim_database_manager_execute_async(ptr voidptr, ctx vphp.Cont
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.execute_async(arg_0)
     return voidptr(res)
 }
@@ -424,12 +390,8 @@ pub fn vphp_wrap_vslim_database_manager_execute_params(ptr voidptr, ctx vphp.Con
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.execute_params(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -438,12 +400,8 @@ pub fn vphp_wrap_vslim_database_manager_execute_params_async(ptr voidptr, ctx vp
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.execute_params_async(arg_0, arg_1)
     return voidptr(res)
 }
@@ -452,10 +410,7 @@ pub fn vphp_wrap_vslim_database_manager_query(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.query(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -464,10 +419,7 @@ pub fn vphp_wrap_vslim_database_manager_query_async(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.query_async(arg_0)
     return voidptr(res)
 }
@@ -476,12 +428,8 @@ pub fn vphp_wrap_vslim_database_manager_query_params(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.query_params(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -490,12 +438,8 @@ pub fn vphp_wrap_vslim_database_manager_query_params_async(ptr voidptr, ctx vphp
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.query_params_async(arg_0, arg_1)
     return voidptr(res)
 }
@@ -504,10 +448,7 @@ pub fn vphp_wrap_vslim_database_manager_query_one(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.query_one(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -516,12 +457,8 @@ pub fn vphp_wrap_vslim_database_manager_query_one_params(ptr voidptr, ctx vphp.C
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'query' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.query_one_params(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -649,23 +586,22 @@ pub fn vphp_wrap_vslim_database_manager_table_query(ptr voidptr, ctx vphp.Contex
     mut recv := unsafe { &VSlimDatabaseManager(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.table_query(arg_0)
     return voidptr(res)
 }
+const vslim_database_manager_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_manager_get_prop,
+    write_handler: vslim_database_manager_set_prop,
+    sync_handler: vslim_database_manager_sync_props,
+    new_raw: vslim_database_manager_new_raw,
+    cleanup_raw: vslim_database_manager_cleanup_raw,
+    free_raw: vslim_database_manager_free_raw
+)
+
 @[export: 'vslim_database_manager_handlers']
 pub fn vslim_database_manager_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_manager_get_prop,
-        write_handler: vslim_database_manager_set_prop,
-        sync_handler: vslim_database_manager_sync_props,
-        new_raw: vslim_database_manager_new_raw,
-        cleanup_raw: vslim_database_manager_cleanup_raw,
-        free_raw: vslim_database_manager_free_raw
-    )
+    return vslim_database_manager_class_handlers
 }
 pub fn VSlimDatabaseManager.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__manager_ce)
@@ -779,16 +715,18 @@ pub fn vphp_wrap_vslim_database_pending_result_wait(ptr voidptr, ctx vphp.Contex
     res := recv.wait()
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_database_pending_result_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_pending_result_get_prop,
+    write_handler: vslim_database_pending_result_set_prop,
+    sync_handler: vslim_database_pending_result_sync_props,
+    new_raw: vslim_database_pending_result_new_raw,
+    cleanup_raw: vslim_database_pending_result_cleanup_raw,
+    free_raw: vslim_database_pending_result_free_raw
+)
+
 @[export: 'vslim_database_pending_result_handlers']
 pub fn vslim_database_pending_result_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_pending_result_get_prop,
-        write_handler: vslim_database_pending_result_set_prop,
-        sync_handler: vslim_database_pending_result_sync_props,
-        new_raw: vslim_database_pending_result_new_raw,
-        cleanup_raw: vslim_database_pending_result_cleanup_raw,
-        free_raw: vslim_database_pending_result_free_raw
-    )
+    return vslim_database_pending_result_class_handlers
 }
 pub fn VSlimDatabasePendingResult.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__pendingresult_ce)
@@ -902,10 +840,7 @@ pub fn vphp_wrap_vslim_database_query_table(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.table(arg_0)
     return voidptr(res)
 }
@@ -914,10 +849,7 @@ pub fn vphp_wrap_vslim_database_query_select(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'columns' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.@select(arg_0)
     return voidptr(res)
 }
@@ -926,12 +858,8 @@ pub fn vphp_wrap_vslim_database_query_where_eq(ptr voidptr, ctx vphp.Context) vo
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'column' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.where_eq(arg_0, arg_1)
     return voidptr(res)
 }
@@ -940,14 +868,9 @@ pub fn vphp_wrap_vslim_database_query_where_op(ptr voidptr, ctx vphp.Context) vo
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'column' },
-        vphp.PhpArgMeta{ index: 1, name: 'op' },
-        vphp.PhpArgMeta{ index: 2, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
-    arg_2 := php_args.at(2).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
+    arg_2 := ctx.ex.arg_value(2)
     res := recv.where_op(arg_0, arg_1, arg_2)
     return voidptr(res)
 }
@@ -956,12 +879,8 @@ pub fn vphp_wrap_vslim_database_query_order_by(ptr voidptr, ctx vphp.Context) vo
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'column' },
-        vphp.PhpArgMeta{ index: 1, name: 'direction' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.order_by(arg_0, arg_1)
     return voidptr(res)
 }
@@ -970,10 +889,7 @@ pub fn vphp_wrap_vslim_database_query_limit(ptr voidptr, ctx vphp.Context) voidp
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'limit' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.limit(arg_0)
     return voidptr(res)
 }
@@ -982,10 +898,7 @@ pub fn vphp_wrap_vslim_database_query_offset(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'offset' },
-    ])
-    arg_0 := php_args.at(0).as_v[int]()
+    arg_0 := ctx.ex.v_arg[int](0)
     res := recv.offset(arg_0)
     return voidptr(res)
 }
@@ -994,10 +907,7 @@ pub fn vphp_wrap_vslim_database_query_insert(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'values' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.insert(arg_0)
     return voidptr(res)
 }
@@ -1006,10 +916,7 @@ pub fn vphp_wrap_vslim_database_query_update(ptr voidptr, ctx vphp.Context) void
     mut recv := unsafe { &VSlimDatabaseQuery(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'values' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.update(arg_0)
     return voidptr(res)
 }
@@ -1069,16 +976,18 @@ pub fn vphp_wrap_vslim_database_query_insert_get_id(ptr voidptr, ctx vphp.Contex
     res := recv.insert_get_id()
     ctx.return().v[i64](res)
 }
+const vslim_database_query_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_query_get_prop,
+    write_handler: vslim_database_query_set_prop,
+    sync_handler: vslim_database_query_sync_props,
+    new_raw: vslim_database_query_new_raw,
+    cleanup_raw: vslim_database_query_cleanup_raw,
+    free_raw: vslim_database_query_free_raw
+)
+
 @[export: 'vslim_database_query_handlers']
 pub fn vslim_database_query_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_query_get_prop,
-        write_handler: vslim_database_query_set_prop,
-        sync_handler: vslim_database_query_sync_props,
-        new_raw: vslim_database_query_new_raw,
-        cleanup_raw: vslim_database_query_cleanup_raw,
-        free_raw: vslim_database_query_free_raw
-    )
+    return vslim_database_query_class_handlers
 }
 pub fn VSlimDatabaseQuery.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__query_ce)
@@ -1184,10 +1093,7 @@ pub fn vphp_wrap_vslim_database_model_set_table(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimDatabaseModel(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_table(arg_0)
     return voidptr(res)
 }
@@ -1204,10 +1110,7 @@ pub fn vphp_wrap_vslim_database_model_set_primary_key(ptr voidptr, ctx vphp.Cont
     mut recv := unsafe { &VSlimDatabaseModel(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_primary_key(arg_0)
     return voidptr(res)
 }
@@ -1224,10 +1127,7 @@ pub fn vphp_wrap_vslim_database_model_fill(ptr voidptr, ctx vphp.Context) voidpt
     mut recv := unsafe { &VSlimDatabaseModel(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'values' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.fill(arg_0)
     return voidptr(res)
 }
@@ -1244,12 +1144,8 @@ pub fn vphp_wrap_vslim_database_model_get(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimDatabaseModel(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'defaultValue' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.get(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1258,12 +1154,8 @@ pub fn vphp_wrap_vslim_database_model_set_attr(ptr voidptr, ctx vphp.Context) vo
     mut recv := unsafe { &VSlimDatabaseModel(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'key' },
-        vphp.PhpArgMeta{ index: 1, name: 'value' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.set_attr(arg_0, arg_1)
     return voidptr(res)
 }
@@ -1296,10 +1188,7 @@ pub fn vphp_wrap_vslim_database_model_find_query(ptr voidptr, ctx vphp.Context) 
     mut recv := unsafe { &VSlimDatabaseModel(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.find_query(arg_0)
     return voidptr(res)
 }
@@ -1332,10 +1221,7 @@ pub fn vphp_wrap_vslim_database_model_find(ptr voidptr, ctx vphp.Context)  {
     mut recv := unsafe { &VSlimDatabaseModel(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'id' },
-    ])
-    arg_0 := php_args.at(0).value
+    arg_0 := ctx.ex.arg_value(0)
     res := recv.find(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1355,16 +1241,18 @@ pub fn vphp_wrap_vslim_database_model_delete_model(ptr voidptr, ctx vphp.Context
     res := recv.delete_model()
     ctx.return().v[bool](res)
 }
+const vslim_database_model_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_model_get_prop,
+    write_handler: vslim_database_model_set_prop,
+    sync_handler: vslim_database_model_sync_props,
+    new_raw: vslim_database_model_new_raw,
+    cleanup_raw: vslim_database_model_cleanup_raw,
+    free_raw: vslim_database_model_free_raw
+)
+
 @[export: 'vslim_database_model_handlers']
 pub fn vslim_database_model_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_model_get_prop,
-        write_handler: vslim_database_model_set_prop,
-        sync_handler: vslim_database_model_sync_props,
-        new_raw: vslim_database_model_new_raw,
-        cleanup_raw: vslim_database_model_cleanup_raw,
-        free_raw: vslim_database_model_free_raw
-    )
+    return vslim_database_model_class_handlers
 }
 pub fn VSlimDatabaseModel.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__model_ce)
@@ -1478,10 +1366,7 @@ pub fn vphp_wrap_vslim_database_migration_set_name(ptr voidptr, ctx vphp.Context
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_name(arg_0)
     return voidptr(res)
 }
@@ -1528,10 +1413,7 @@ pub fn vphp_wrap_vslim_database_migration_drop_table_sql(ptr voidptr, ctx vphp.C
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'tableName' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.drop_table_sql(arg_0)
     ctx.return().v[string](res)
 }
@@ -1540,12 +1422,8 @@ pub fn vphp_wrap_vslim_database_migration_add_column_sql(ptr voidptr, ctx vphp.C
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'tableName' },
-        vphp.PhpArgMeta{ index: 1, name: 'columnDef' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.add_column_sql(arg_0, arg_1)
     ctx.return().v[string](res)
 }
@@ -1554,12 +1432,8 @@ pub fn vphp_wrap_vslim_database_migration_drop_column_sql(ptr voidptr, ctx vphp.
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'tableName' },
-        vphp.PhpArgMeta{ index: 1, name: 'columnName' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.drop_column_sql(arg_0, arg_1)
     ctx.return().v[string](res)
 }
@@ -1582,10 +1456,7 @@ pub fn vphp_wrap_vslim_database_migration_drop_table(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'tableName' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.drop_table(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1594,12 +1465,8 @@ pub fn vphp_wrap_vslim_database_migration_add_column(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'tableName' },
-        vphp.PhpArgMeta{ index: 1, name: 'columnDef' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.add_column(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1608,12 +1475,8 @@ pub fn vphp_wrap_vslim_database_migration_drop_column(ptr voidptr, ctx vphp.Cont
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'tableName' },
-        vphp.PhpArgMeta{ index: 1, name: 'columnName' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.v_arg[string](1)
     res := recv.drop_column(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1622,10 +1485,7 @@ pub fn vphp_wrap_vslim_database_migration_execute(ptr voidptr, ctx vphp.Context)
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'statement' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.execute(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1634,12 +1494,8 @@ pub fn vphp_wrap_vslim_database_migration_execute_params(ptr voidptr, ctx vphp.C
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'statement' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.execute_params(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1648,10 +1504,7 @@ pub fn vphp_wrap_vslim_database_migration_query(ptr voidptr, ctx vphp.Context)  
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'statement' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.query(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -1660,25 +1513,23 @@ pub fn vphp_wrap_vslim_database_migration_query_params(ptr voidptr, ctx vphp.Con
     mut recv := unsafe { &VSlimDatabaseMigration(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'statement' },
-        vphp.PhpArgMeta{ index: 1, name: 'params' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
-    arg_1 := php_args.at(1).value
+    arg_0 := ctx.ex.v_arg[string](0)
+    arg_1 := ctx.ex.arg_value(1)
     res := recv.query_params(arg_0, arg_1)
     ctx.return().v[vphp.PhpValue](res)
 }
+const vslim_database_migration_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_migration_get_prop,
+    write_handler: vslim_database_migration_set_prop,
+    sync_handler: vslim_database_migration_sync_props,
+    new_raw: vslim_database_migration_new_raw,
+    cleanup_raw: vslim_database_migration_cleanup_raw,
+    free_raw: vslim_database_migration_free_raw
+)
+
 @[export: 'vslim_database_migration_handlers']
 pub fn vslim_database_migration_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_migration_get_prop,
-        write_handler: vslim_database_migration_set_prop,
-        sync_handler: vslim_database_migration_sync_props,
-        new_raw: vslim_database_migration_new_raw,
-        cleanup_raw: vslim_database_migration_cleanup_raw,
-        free_raw: vslim_database_migration_free_raw
-    )
+    return vslim_database_migration_class_handlers
 }
 pub fn VSlimDatabaseMigration.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__migration_ce)
@@ -1792,10 +1643,7 @@ pub fn vphp_wrap_vslim_database_seeder_set_name(ptr voidptr, ctx vphp.Context) v
     mut recv := unsafe { &VSlimDatabaseSeeder(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'name' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_name(arg_0)
     return voidptr(res)
 }
@@ -1815,16 +1663,18 @@ pub fn vphp_wrap_vslim_database_seeder_run(ptr voidptr, ctx vphp.Context)  {
     res := recv.run()
     ctx.return().v[bool](res)
 }
+const vslim_database_seeder_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_seeder_get_prop,
+    write_handler: vslim_database_seeder_set_prop,
+    sync_handler: vslim_database_seeder_sync_props,
+    new_raw: vslim_database_seeder_new_raw,
+    cleanup_raw: vslim_database_seeder_cleanup_raw,
+    free_raw: vslim_database_seeder_free_raw
+)
+
 @[export: 'vslim_database_seeder_handlers']
 pub fn vslim_database_seeder_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_seeder_get_prop,
-        write_handler: vslim_database_seeder_set_prop,
-        sync_handler: vslim_database_seeder_sync_props,
-        new_raw: vslim_database_seeder_new_raw,
-        cleanup_raw: vslim_database_seeder_cleanup_raw,
-        free_raw: vslim_database_seeder_free_raw
-    )
+    return vslim_database_seeder_class_handlers
 }
 pub fn VSlimDatabaseSeeder.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__seeder_ce)
@@ -1930,10 +1780,7 @@ pub fn vphp_wrap_vslim_database_migrator_set_migrations_path(ptr voidptr, ctx vp
     mut recv := unsafe { &VSlimDatabaseMigrator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_migrations_path(arg_0)
     return voidptr(res)
 }
@@ -1950,10 +1797,7 @@ pub fn vphp_wrap_vslim_database_migrator_set_seeds_path(ptr voidptr, ctx vphp.Co
     mut recv := unsafe { &VSlimDatabaseMigrator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'path' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_seeds_path(arg_0)
     return voidptr(res)
 }
@@ -1970,10 +1814,7 @@ pub fn vphp_wrap_vslim_database_migrator_set_table(ptr voidptr, ctx vphp.Context
     mut recv := unsafe { &VSlimDatabaseMigrator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'tableName' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.set_table(arg_0)
     return voidptr(res)
 }
@@ -2006,10 +1847,7 @@ pub fn vphp_wrap_vslim_database_migrator_load_migration(ptr voidptr, ctx vphp.Co
     mut recv := unsafe { &VSlimDatabaseMigrator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'file' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.load_migration(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -2018,10 +1856,7 @@ pub fn vphp_wrap_vslim_database_migrator_load_seeder(ptr voidptr, ctx vphp.Conte
     mut recv := unsafe { &VSlimDatabaseMigrator(ptr) }
     mut vphp_scope := vphp.PhpScope.once()
     defer { vphp_scope.close() }
-    php_args := ctx.args_with_meta([
-        vphp.PhpArgMeta{ index: 0, name: 'file' },
-    ])
-    arg_0 := php_args.at(0).as_v[string]()
+    arg_0 := ctx.ex.v_arg[string](0)
     res := recv.load_seeder(arg_0)
     ctx.return().v[vphp.PhpValue](res)
 }
@@ -2063,16 +1898,18 @@ pub fn vphp_wrap_vslim_database_migrator_seed(ptr voidptr, ctx vphp.Context)  {
     res := recv.seed(arg_0)
     ctx.return().v[int](res)
 }
+const vslim_database_migrator_class_handlers = vphp.ZendClassHandlers.new_typed(
+    prop_handler: vslim_database_migrator_get_prop,
+    write_handler: vslim_database_migrator_set_prop,
+    sync_handler: vslim_database_migrator_sync_props,
+    new_raw: vslim_database_migrator_new_raw,
+    cleanup_raw: vslim_database_migrator_cleanup_raw,
+    free_raw: vslim_database_migrator_free_raw
+)
+
 @[export: 'vslim_database_migrator_handlers']
 pub fn vslim_database_migrator_handlers() voidptr {
-    return vphp.ZendClassHandlers.new_typed(
-        prop_handler: vslim_database_migrator_get_prop,
-        write_handler: vslim_database_migrator_set_prop,
-        sync_handler: vslim_database_migrator_sync_props,
-        new_raw: vslim_database_migrator_new_raw,
-        cleanup_raw: vslim_database_migrator_cleanup_raw,
-        free_raw: vslim_database_migrator_free_raw
-    )
+    return vslim_database_migrator_class_handlers
 }
 pub fn VSlimDatabaseMigrator.php_class_entry() vphp.ZendClassEntry {
     return vphp.ZendClassEntry.from_ptr(C.vslim__database__migrator_ce)

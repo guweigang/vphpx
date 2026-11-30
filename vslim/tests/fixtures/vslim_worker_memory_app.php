@@ -7,6 +7,10 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 $app = new VSlim\App();
 for ($i = 0; $i < (int) getenv('VSLIM_TEST_MEMORY_LAYERS'); $i++) {
+    if (getenv('VSLIM_TEST_MEMORY_NATIVE') === '1') {
+        $app->middleware(new VSlim\Middleware\AttributeHeader('slot.' . $i, (string) $i, 'x-slot-' . $i, (string) $i));
+        continue;
+    }
     $app->middleware(new class($i) implements MiddlewareInterface {
         public function __construct(private int $slot) {}
         public function process(ServerRequestInterface $request, RequestHandlerInterface $next): ResponseInterface {

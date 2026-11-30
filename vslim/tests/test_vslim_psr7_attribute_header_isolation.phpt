@@ -1,0 +1,33 @@
+--TEST--
+VSlim request attribute copies keep headers and URI isolated across subsequent mutations
+--SKIPIF--
+<?php if (!extension_loaded('vslim')) print 'skip'; ?>
+--FILE--
+<?php
+require __DIR__ . '/fixtures/vslim_envelope_map_fixture.php';
+$base = (new VSlim\Psr17\ServerRequestFactory())->createServerRequest('GET', 'https://example.test/original')
+    ->withHeader('X-Trace', 'one')->withAttribute('a', ['nested' => 'value']);
+$copy = $base->withAttribute('b', 'two');
+$without = $copy->withoutAttribute('a');
+$changed = $copy->withHeader('x-trace', 'changed')->withAddedHeader('X-Extra', 'new');
+if ($base->getHeaderLine('x-trace') !== 'one' || $copy->getHeaderLine('x-trace') !== 'one'
+    || $without->getHeaderLine('x-trace') !== 'one' || $changed->getHeaderLine('x-trace') !== 'changed'
+    || $base->hasHeader('x-extra') || $copy->hasHeader('x-extra')
+    || $base->getAttribute('b') !== null || $copy->getAttribute('b') !== 'two'
+    || $without->getAttribute('a') !== null || $base->getAttribute('a')['nested'] !== 'value') {
+    throw new RuntimeException('request copy changed another instance');
+}
+$uri = $copy->getUri();
+$uri->path = '/changed';
+if ($base->getUri()->getPath() !== '/original' || $copy->getUri()->getPath() !== '/changed') {
+    throw new RuntimeException('request copies unexpectedly share mutable URI');
+}
+unset($base, $copy, $uri);
+gc_collect_cycles();
+if ($without->getHeaderLine('x-trace') !== 'one' || $without->withHeader('x-trace', 'later')->getHeaderLine('x-trace') !== 'later') {
+    throw new RuntimeException('shared headers lost after source request destruction');
+}
+echo "isolated\n";
+?>
+--EXPECT--
+isolated

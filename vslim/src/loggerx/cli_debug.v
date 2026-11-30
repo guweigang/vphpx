@@ -2,6 +2,7 @@ module loggerx
 
 import configx as cfgx
 import os
+import vphp
 
 __global (
 	vslim_cli_debug_override_inited  bool
@@ -39,7 +40,14 @@ fn cli_debug_enabled() bool {
 			return vslim_cli_debug_enabled_override
 		}
 	}
-	return os.getenv('VSLIM_CLI_DEBUG').trim_space().to_lower() in ['1', 'true', 'yes', 'on']
+	raw := os.getenv('VSLIM_CLI_DEBUG')
+	if raw == '' {
+		return false
+	}
+	return match raw.trim_space().to_lower() {
+		'1', 'true', 'yes', 'on' { true }
+		else { false }
+	}
 }
 
 fn cli_debug_file() string {
@@ -56,6 +64,11 @@ fn cli_debug_file() string {
 }
 
 pub fn cli_debug_active() bool {
+	unsafe {
+		if !vslim_cli_debug_override_inited && !vphp.debug_environment_set() {
+			return false
+		}
+	}
 	return cli_debug_file() != '' || cli_debug_enabled()
 }
 

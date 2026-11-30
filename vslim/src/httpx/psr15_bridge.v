@@ -28,10 +28,12 @@ pub fn vslim_response_to_value(res VSlimResponse) vphp.PhpValue {
 }
 
 pub fn vslim_response_ref_to_value(res &VSlimResponse) vphp.PhpValue {
-	unsafe {
-		bound := res.boxed_snapshot_ref()
-		return vphp.bind_owned_object_value[VSlimResponse](bound)
-	}
+	return owned_vslim_response_to_value(res.boxed_snapshot_ref())
+}
+
+// Takes a fresh response that has not been bound to a PHP object.
+pub fn owned_vslim_response_to_value(res &VSlimResponse) vphp.PhpValue {
+	return vphp.bind_owned_object_value[VSlimResponse](res)
 }
 
 pub fn object_from_owned_value(mut value vphp.PhpValue) vphp.PhpObject {
@@ -44,19 +46,26 @@ pub fn object_from_owned_value(mut value vphp.PhpValue) vphp.PhpObject {
 }
 
 pub fn normalize_psr15_server_request_object(request vphp.PhpObject, route_params map[string]string) vphp.PhpObject {
+	if request.class_name() == 'VSlim\\VHttpd\\Request' {
+		if req := request.to_v_object[VSlimRequest]() {
+			mut value := VSlimPsr7ServerRequest.from_vslim_request_value(req, route_params)
+			return object_from_owned_value(mut value)
+		}
+	}
 	if (request.is_instance_of('VSlim\\Psr7\\ServerRequest') || request.is_instance_of('VSlimPsr7'))
 		&& request.is_valid() {
 		if internal := request.to_v_object[VSlimPsr7ServerRequest]() {
-			attrs := if route_params.len == 0 {
-				clone_assoc_payload_value(internal.attributes_ref)
+			attrs := if route_params.len == 0
+				|| internal.attributes_payload().detached_contains_string_pairs(route_params) {
+				clone_assoc_payload_value(internal.attributes_payload())
 			} else {
-				persistent_value_assoc_with_strings(internal.attributes_ref, route_params)
+				persistent_value_assoc_with_strings(internal.attributes_payload(), route_params)
 			}
 			cloned := internal.clone_with_owned_attrs(internal.method, internal.get_request_target(),
 				internal.get_protocol_version(), internal.headers, internal.header_names,
-				internal.body_ref, internal.uri_or_default(), internal.server_params_ref,
+				internal.body_reference(), internal.uri_or_default(), internal.server_params_ref,
 				internal.cookie_params_ref, internal.query_params_ref, internal.uploaded_files_ref,
-				internal.parsed_body_ref, attrs)
+				internal.parsed_body_ref, attrs, true)
 			mut value := vphp.bind_owned_object_value[VSlimPsr7ServerRequest](cloned)
 			return object_from_owned_value(mut value)
 		}

@@ -87,6 +87,9 @@ fn response_from_object_props(object vphp.PhpObject) ?VSlimResponse {
 }
 
 pub fn VSlimResponse.from_route_result(result vphp.PhpValue) (VSlimResponse, bool) {
+	if resp := result.to_zval().to_exact_object[VSlimResponse]() {
+		return resp.snapshot(), true
+	}
 	if !result.is_valid() || result.is_null() || result.is_undef() {
 		return VSlimResponse.text(200, ''), true
 	}

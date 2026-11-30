@@ -21,10 +21,8 @@ pub fn (res &VSlimResponse) free() {
 pub fn (mut r VSlimResponse) construct(status int, body string, content_type string) &VSlimResponse {
 	r.status = status
 	r.body = body
-	r.content_type = content_type
-	mut headers := map[string]string{}
-	headers['content-type'] = r.content_type
-	r.apply_headers(headers)
+	r.content_type = content_type.clone()
+	r.headers = { 'content-type': r.content_type }
 	return r
 }
 
@@ -208,16 +206,15 @@ pub fn (res &VSlimResponse) dispatch_map() map[string]string {
 }
 
 pub fn (mut res VSlimResponse) propagate_request_trace_headers(req &VSlimRequest) {
-	rid := req.request_id()
-	if rid != '' && !res.has_header('x-request-id') {
+	rid, tid := req.trace_ids()
+	if rid != '' && 'x-request-id' !in res.headers {
 		res.set_header('x-request-id', rid)
 	}
-	tid := req.trace_id()
 	if tid != '' {
-		if !res.has_header('x-trace-id') {
+		if 'x-trace-id' !in res.headers {
 			res.set_header('x-trace-id', tid)
 		}
-		if !res.has_header('x-vhttpd-trace-id') {
+		if 'x-vhttpd-trace-id' !in res.headers {
 			res.set_header('x-vhttpd-trace-id', tid)
 		}
 	}
@@ -244,12 +241,56 @@ pub fn (res &VSlimResponse) boxed_snapshot_ref() &VSlimResponse {
 }
 
 pub fn (res &VSlimResponse) snapshot() VSlimResponse {
+	if res.headers.len == 1 {
+		if header := res.headers['content-type'] {
+			if header == res.content_type {
+				content_type := header.clone()
+				return VSlimResponse{
+					status:       res.status
+					body:         res.body.clone()
+					content_type: content_type
+					headers:      { 'content-type': content_type }
+				}
+			}
+		}
+	}
 	return VSlimResponse{
 		status:       res.status
 		body:         res.body.clone()
 		content_type: res.content_type.clone()
 		headers:      snapshot_string_map(res.headers)
 	}
+}
+
+// Preserve the facade defaults of the PSR-7 round trip without allocating a
+// PSR-7 response or stream when no after middleware will use them.
+pub fn (res &VSlimResponse) normalized_facade() VSlimResponse {
+	mut headers := map[string]string{}
+	for name, value in res.headers {
+		headers[normalize_header_name(name)] = value.clone()
+	}
+	return VSlimResponse{
+		status:       normalize_status(res.status)
+		body:         res.body.clone()
+		content_type: (headers['content-type'] or { 'text/plain; charset=utf-8' }).clone()
+		headers:      headers
+	}
+}
+
+// Facade dispatch already owns the imported response. The single standard
+// header can be reused directly, including an explicitly empty value.
+pub fn (res &VSlimResponse) normalize_owned_facade() VSlimResponse {
+	if res.headers.len == 1 {
+		if content_type := res.headers['content-type'] {
+			return VSlimResponse{
+				status:       normalize_status(res.status)
+				body:         res.body
+				content_type: content_type
+				headers:      res.headers
+			}
+		}
+	}
+	return res.normalized_facade()
 }
 
 pub fn (mut r VSlimResponse) apply_headers(headers map[string]string) {

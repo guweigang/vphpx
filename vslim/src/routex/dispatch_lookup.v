@@ -150,7 +150,9 @@ fn (pattern CompiledRoutePattern) parameters(path string, parts []string) map[st
 	if pattern.dynamic && pattern.normalized != path {
 		for position, part in pattern.parts {
 			if part.starts_with(':') {
-				params[part[1..]] = parts[position]
+				// The map copies its key. The captured value must outlive the path view.
+				name := unsafe { part.substr_unsafe(1, part.len) }
+				params[name] = parts[position].clone()
 			}
 		}
 	}
@@ -165,14 +167,30 @@ mut:
 	cursors [3]int
 }
 
+// The candidates retain the original path while the segment views are in use.
+fn route_path_parts(key string) []string {
+	mut parts := []string{cap: 6}
+	mut start := 0
+	for i, ch in key {
+		if ch == `/` {
+			parts << unsafe { key.substr_unsafe(start, i) }
+			start = i + 1
+		}
+	}
+	parts << unsafe { key.substr_unsafe(start, key.len) }
+	return parts
+}
+
 fn (index &RouteIndex) path_candidates(raw_path string) RoutePathCandidates {
-	path := httpx.Path.normalize(raw_path)
-	key := path.trim('/')
-	first_segment := key.all_before('/')
+	path := if raw_path.starts_with('/') { raw_path } else { httpx.Path.normalize(raw_path) }
+	start, end := path.trim_indexes('/')
+	key := unsafe { path.substr_unsafe(start, end) }
+	separator := key.index_u8(`/`)
+	first_segment := if separator < 0 { key } else { unsafe { key.substr_unsafe(0, separator) } }
 	buckets := [index.by_path[key], index.by_first_segment[first_segment], index.without_prefix]!
 	return RoutePathCandidates{
 		path: path
-		parts: if buckets[1].len != 0 || buckets[2].len != 0 { key.split('/') } else { []string{} }
+		parts: if buckets[1].len != 0 || buckets[2].len != 0 { route_path_parts(key) } else { []string{} }
 		buckets: buckets
 	}
 }
