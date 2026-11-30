@@ -1,12 +1,12 @@
 #!/bin/sh
-# Usage: sh bench_http_yaf_vslim.sh <yaf|vslim> <extension.so> [none|passthrough|mutate] [jit|nojit]
+# Usage: sh bench_http_yaf_vslim.sh <yaf|vslim> <extension.so> [none|passthrough|mutate|native] [jit|nojit]
 set -eu
 framework=$1
 extension=$2
 middleware=${3:-none}
 jit=${4:-nojit}
 case "$framework" in yaf|vslim) ;; *) echo 'invalid framework' >&2; exit 2;; esac
-case "$middleware" in none|passthrough|mutate) ;; *) echo 'invalid middleware' >&2; exit 2;; esac
+case "$middleware" in none|passthrough|mutate|native) ;; *) echo 'invalid middleware' >&2; exit 2;; esac
 case "$jit" in jit) jit_option=1255;; nojit) jit_option=disable;; *) echo 'invalid JIT setting' >&2; exit 2;; esac
 script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 port=${BENCH_PORT:-19897}

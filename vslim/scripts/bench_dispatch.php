@@ -1,5 +1,5 @@
 <?php
-// Run: php -d extension="$PWD/vslim/vslim.so" vslim/scripts/bench_dispatch.php [layers] [batches] [iterations] [passthrough|mutate] [static|dynamic]
+// Run: php -d extension="$PWD/vslim/vslim.so" vslim/scripts/bench_dispatch.php [layers] [batches] [iterations] [passthrough|mutate|native] [static|dynamic]
 require __DIR__ . '/../tests/fixtures/vslim_envelope_map_fixture.php';
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -11,11 +11,15 @@ $batches = (int) ($argv[2] ?? 5);
 $iterations = (int) ($argv[3] ?? 1000);
 $mode = $argv[4] ?? 'passthrough';
 $route = $argv[5] ?? 'static';
-if (!in_array($mode, ['passthrough', 'mutate'], true) || !in_array($route, ['static', 'dynamic'], true) || $layers < 0 || $batches < 1 || $iterations < 1) {
+if (!in_array($mode, ['passthrough', 'mutate', 'native'], true) || !in_array($route, ['static', 'dynamic'], true) || $layers < 0 || $batches < 1 || $iterations < 1) {
     throw new InvalidArgumentException('Invalid benchmark arguments');
 }
 $app = new VSlim\App();
 for ($i = 0; $i < $layers; ++$i) {
+    if ($mode === 'native') {
+        $app->middleware(new VSlim\Middleware\AttributeHeader('bench.' . $i, (string) $i, 'x-bench-' . $i, (string) $i));
+        continue;
+    }
     $app->middleware(new class($mode, $i) implements MiddlewareInterface {
         public function __construct(private string $mode, private int $slot) {}
         public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface {
@@ -35,7 +39,7 @@ $path = $route === 'dynamic' ? '/ping/42' : '/ping';
 $run = static function (int $count) use ($app, $path, $mode, $layers): void {
     for ($i = 0; $i < $count; ++$i) {
         $response = $app->dispatch('GET', $path);
-        if ($response->status !== 200 || $response->body !== 'ok' || ($mode === 'mutate' && $layers > 0 && $response->header('x-bench-0') !== '0')) {
+        if ($response->status !== 200 || $response->body !== 'ok' || ($mode !== 'passthrough' && $layers > 0 && $response->header('x-bench-0') !== '0')) {
             throw new RuntimeException('Unexpected dispatch response');
         }
     }

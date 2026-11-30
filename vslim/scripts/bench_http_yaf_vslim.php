@@ -27,9 +27,13 @@ if ($framework === 'yaf') {
     require __DIR__ . '/../tests/fixtures/vslim_envelope_map_fixture.php';
     $app = new VSlim\App();
     $middleware = getenv('BENCH_MIDDLEWARE') ?: 'none';
-    if (!in_array($middleware, ['none', 'passthrough', 'mutate'], true)) throw new InvalidArgumentException('Invalid middleware mode');
+    if (!in_array($middleware, ['none', 'passthrough', 'mutate', 'native'], true)) throw new InvalidArgumentException('Invalid middleware mode');
     if ($middleware !== 'none') {
         for ($i = 0; $i < 3; $i++) {
+            if ($middleware === 'native') {
+                $app->middleware(new VSlim\Middleware\AttributeHeader('bench.' . $i, (string) $i, 'x-bench-' . $i, (string) $i));
+                continue;
+            }
             $app->middleware(new class($middleware, $i) implements Psr\Http\Server\MiddlewareInterface {
                 public function __construct(private string $mode, private int $slot) {}
                 public function process(Psr\Http\Message\ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $next): Psr\Http\Message\ResponseInterface {
@@ -51,7 +55,7 @@ if ($framework === 'yaf') {
     $response = $app->dispatch('GET', $_SERVER['REQUEST_URI']);
     http_response_code($response->status);
     header('Content-Type: application/json');
-    if ($middleware === 'mutate') {
+    if ($middleware === 'mutate' || $middleware === 'native') {
         for ($i = 0; $i < 3; $i++) {
             $value = $response->header('x-bench-' . $i);
             if ($value !== (string) $i) throw new RuntimeException('Middleware header lost');
