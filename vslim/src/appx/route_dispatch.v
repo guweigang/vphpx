@@ -30,7 +30,7 @@ fn (app &VSlimApp) dispatch_request_with_params(req &httpx.VSlimRequest, trace_o
 			payload_ref:  result.payload_ref.to_request_scoped()
 			route_params: map[string]string{}
 		}
-		res, snapshot := app.finalize_response_with_snapshot(ctx, result.response_ref)
+		res, snapshot := app.finalize_response_with_snapshot(ctx, result.response_ref, sync_request)
 		return res, map[string]string{}, snapshot
 	}
 	if app.use_demo {
@@ -303,7 +303,7 @@ fn (app &VSlimApp) dispatch_routes_with_params(req &httpx.VSlimRequest, trace_on
 				}
 			}
 		}
-		res, snapshot := app.finalize_response_with_snapshot(ctx, resolved.response_ref)
+		res, snapshot := app.finalize_response_with_snapshot(ctx, resolved.response_ref, sync_request)
 		return res, httpx.snapshot_string_map(resolved.route_params), snapshot, true
 	}
 	return httpx.VSlimResponse.empty(), map[string]string{}, req.boxed_snapshot(), false

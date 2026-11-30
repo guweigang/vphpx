@@ -72,6 +72,54 @@ if ($empty->hasHeader('x-request-id') || $empty->hasHeader('x-trace-id')
     || $empty->hasHeader('x-vhttpd-trace-id')) {
     throw new RuntimeException('trace propagation created headers without IDs');
 }
+
+require __DIR__ . '/fixtures/vslim_envelope_map_fixture.php';
+$projected = new VSlim\App();
+$projected->middleware(new class implements Psr\Http\Server\MiddlewareInterface {
+    public function process(Psr\Http\Message\ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $next): Psr\Http\Message\ResponseInterface
+    {
+        return $next->handle($request
+            ->withUri(new VSlim\Psr7\Uri('/project/route-rid?trace_id=rewritten%3Ftrace&request_id=query-rid'))
+            ->withAttribute('request_id', 'replaced-rid')
+            ->withAttribute('trace_id', 'attr-trace'));
+    }
+});
+$projected->get('/project/:request_id', static fn () => 'ok');
+$light = $projected->dispatch('GET', '/project/route-rid?trace_id=original');
+$input = new VSlim\VHttpd\Request('GET', '/project/route-rid?trace_id=original', '');
+$full = $projected->dispatchRequest($input);
+foreach ([$light, $full] as $response) {
+    if ($response->header('x-request-id') !== 'route-rid'
+        || $response->header('x-trace-id') !== 'rewritten?trace'
+        || $response->header('x-vhttpd-trace-id') !== 'rewritten?trace') {
+        throw new RuntimeException('Trace projection lost final query or matched route attribute');
+    }
+}
+if ($input->traceId() !== 'rewritten?trace') {
+    throw new RuntimeException('Request dispatch lost its full snapshot');
+}
+
+if (function_exists('stream_socket_pair') && defined('STREAM_PF_UNIX')
+    && ($pair = @stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0))) {
+    [$reader, $writer] = $pair;
+    fwrite($writer, 'non-seekable body');
+    fclose($writer);
+    $body = (new VSlim\Psr17\StreamFactory())->createStreamFromResource($reader);
+    $app = new VSlim\App();
+    $app->middleware(new class($body) implements Psr\Http\Server\MiddlewareInterface {
+        public function __construct(private Psr\Http\Message\StreamInterface $body) {}
+        public function process(Psr\Http\Message\ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $next): Psr\Http\Message\ResponseInterface
+        {
+            return $next->handle($request->withBody($this->body));
+        }
+    });
+    $app->get('/stream', static fn () => 'ok');
+    $response = $app->dispatch('GET', '/stream?trace_id=stream-trace');
+    if ($response->header('x-trace-id') !== 'stream-trace' || stream_get_contents($reader) !== '') {
+        throw new RuntimeException('Trace projection bypassed full non-seekable stream processing');
+    }
+    fclose($reader);
+}
 ?>
 --EXPECT--
 200|{"rid":"hdr-rid","tid":"hdr-trace"}

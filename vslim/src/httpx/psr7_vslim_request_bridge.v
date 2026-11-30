@@ -74,6 +74,53 @@ pub:
 	include_body bool = true
 }
 
+// The caller only uses this snapshot to resolve the outgoing trace headers.
+pub fn trace_request_snapshot(payload vphp.PhpValue, route_params map[string]string) ?&VSlimRequest {
+	request := payload.to_zval().to_exact_object[VSlimPsr7ServerRequest]() or { return none }
+	// Full projection may read a stream, invoke an uploaded-file callback, or
+	// stringify cookie and server values supplied by PHP.
+	if request.uploaded_files_ref.is_valid() || request.cookie_params_ref.is_valid()
+		|| request.server_params_ref.is_valid()
+		|| (request.body_ref != unsafe { nil } && request.body_ref.native_backed) {
+		return none
+	}
+	if _ := psr7_body_object(request, request.body_pending) {
+		return none
+	}
+	attributes := request.attributes_payload()
+	if route_params.len > 0 && !attributes.detached_contains_string_pairs(route_params) {
+		return none
+	}
+	if request.uri_ref == unsafe { nil } && request.uri_source.contains_any(' \n\t\v\f\r') {
+		return none
+	}
+	uri := if request.uri_ref != unsafe { nil } {
+		request.uri_ref.clone_or_default()
+	} else {
+		VSlimPsr7Uri.from_string(if request.uri_source == '' { '/' } else { request.uri_source })
+	}
+	query_string := uri.get_query()
+	if query_string.trim_space() == '' && request.query_params_ref.is_valid() {
+		return none
+	}
+	return &VSlimRequest{
+		raw_path:     projected_request_target(request, uri)
+		query_string: query_string
+		query:        Query.parse(query_string)
+		headers:      flatten_psr7_header_map(request.headers)
+		attributes:   persistent_value_to_scalar_string_map(attributes)
+	}
+}
+
+fn projected_request_target(request &VSlimPsr7ServerRequest, uri &VSlimPsr7Uri) string {
+	target := build_psr7_request_target(uri)
+	if target.trim_space() != '' && target != '*' {
+		return target
+	}
+	raw_path := request.get_request_target()
+	return if raw_path.trim_space() == '' { target } else { raw_path }
+}
+
 pub fn VSlimRequest.from_psr_server_request_object(payload vphp.PhpObject, route_params map[string]string, options PsrRequestProjectionOptions) &VSlimRequest {
 	if payload.is_instance_of('VSlim\\VHttpd\\Request') || payload.is_instance_of('VSlimRequest') {
 		if req := payload.to_v_object[VSlimRequest]() {
@@ -84,13 +131,7 @@ pub fn VSlimRequest.from_psr_server_request_object(payload vphp.PhpObject, route
 	}
 	if internal := payload.to_v_object[VSlimPsr7ServerRequest]() {
 		uri := internal.uri_or_default()
-		built_target := build_psr7_request_target(uri)
-		mut raw_path := internal.get_request_target()
-		if built_target.trim_space() != '' && built_target != '*' {
-			raw_path = built_target
-		} else if raw_path.trim_space() == '' {
-			raw_path = built_target
-		}
+		raw_path := projected_request_target(internal, uri)
 		uri_query_params := Query.parse(uri.get_query())
 		query_params := if uri.get_query().trim_space() != '' {
 			uri_query_params

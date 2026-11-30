@@ -174,8 +174,13 @@ fn (app &VSlimApp) finalize_response(ctx middlewarex.PipelineRequestContext, res
 	return app.finalize_with_after_middlewares(ctx, res)
 }
 
-fn (app &VSlimApp) finalize_response_with_snapshot(ctx middlewarex.PipelineRequestContext, response vphp.PhpValue) (httpx.VSlimResponse, &httpx.VSlimRequest) {
+fn (app &VSlimApp) finalize_response_with_snapshot(ctx middlewarex.PipelineRequestContext, response vphp.PhpValue, sync_request bool) (httpx.VSlimResponse, &httpx.VSlimRequest) {
 	res := app.finalize_response(ctx, response)
+	if !sync_request {
+		if snapshot := httpx.trace_request_snapshot(ctx.payload_ref, ctx.route_params) {
+			return res, snapshot
+		}
+	}
 	return res, httpx.vslim_request_from_psr_server_request(ctx.payload_ref,
 		ctx.route_params)
 }
