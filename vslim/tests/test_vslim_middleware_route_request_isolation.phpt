@@ -60,6 +60,36 @@ $response = $app->dispatch('GET', '/item/42');
 echo $response->body, '|', $response->header('x-outer-path'), '|', $response->header('x-native'), "\n";
 
 $app = new VSlim\App();
+$outerRequest = null;
+$app->middleware(new class($outerRequest) implements MiddlewareInterface {
+    public function __construct(private ?ServerRequestInterface &$outer) {}
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $next): ResponseInterface {
+        $this->outer = $request;
+        $response = $next->handle($request);
+        if ($request->getUri()->getPath() !== '/item/42' || $request->getAttributes() !== ['id' => '42']) {
+            throw new RuntimeException('Layer handoff modified the caller request');
+        }
+        return $response;
+    }
+});
+$app->middleware(new class($outerRequest) implements MiddlewareInterface {
+    public function __construct(private ?ServerRequestInterface &$outer) {}
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $next): ResponseInterface {
+        if ($request === $this->outer || $request->getAttributes() !== ['id' => '42']) {
+            throw new RuntimeException('Layer handoff changed request identity or matched attributes');
+        }
+        $request->getUri()->path = '/new-uri';
+        return $next->handle($request);
+    }
+});
+$app->get('/item/:id', static fn (ServerRequestInterface $request) =>
+    new VSlim\VHttpd\Response(200, $request->getAttribute('id'), 'text/plain'));
+$response = $app->dispatchEnvelopeWorker(['method' => 'GET', 'path' => '/item/42']);
+if ($response->status !== 200 || $response->body !== '42') {
+    throw new RuntimeException('Worker handoff changed the matched route');
+}
+
+$app = new VSlim\App();
 $app->middleware(new class implements MiddlewareInterface {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $next): ResponseInterface {
         return $next->handle(new class extends VSlim\Psr7\ServerRequest {});

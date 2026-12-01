@@ -183,7 +183,11 @@ pub fn normalize_psr15_server_request_object(request vphp.PhpObject, route_param
 
 fn normalize_native_psr15_request(request &VSlimPsr7ServerRequest, route_params map[string]string) vphp.PhpObject {
 	current_attrs := request.attributes_payload()
-	attrs := if route_params.len == 0 || current_attrs.detached_contains_string_pairs(route_params) {
+	attrs := if current_attrs.detached_contains_string_pairs(route_params) {
+		// The match already verified a detached array. Retain its native
+		// representation without rebuilding a Zend array to check its type.
+		current_attrs.retain()
+	} else if route_params.len == 0 {
 		clone_assoc_payload_value(current_attrs)
 	} else {
 		persistent_value_assoc_with_strings(current_attrs, route_params)
