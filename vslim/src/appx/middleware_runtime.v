@@ -73,7 +73,9 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 			}
 		}
 	}
-	is_psr_middleware := target_object.is_instance_of('Psr\\Http\\Server\\MiddlewareInterface')
+	middleware_interface := 'Psr\\Http\\Server\\MiddlewareInterface'
+	is_psr_middleware := target_object.is_instance_of_loaded(middleware_interface)
+		|| target_object.is_instance_of(middleware_interface)
 	if !is_psr_middleware {
 		app.bind_route_target_if_supported(target)
 	}
@@ -82,7 +84,10 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 		// dispatch() already normalized native requests and applied route parameters.
 		// Preserve the old normalization for foreign PSR-7 implementations.
 		mut psr_payload := payload.require_object() or { vphp.PhpObject.invalid() }
-		if !psr_payload.is_instance_of('VSlim\\Psr7\\ServerRequest')
+		native_request := 'VSlim\\Psr7\\ServerRequest'
+		has_linked_request := psr_payload.is_instance_of_loaded(native_request)
+			&& psr_payload.is_instance_of_loaded('Psr\\Http\\Message\\ServerRequestInterface')
+		if !has_linked_request && !psr_payload.is_instance_of(native_request)
 			&& !psr_payload.is_instance_of('VSlimPsr7') {
 			psr_payload = httpx.normalize_psr15_server_request(payload, chain.request_ctx.route_params)
 		}
@@ -99,7 +104,9 @@ fn app_execute_middleware_callback(app_ptr voidptr, chain &middlewarex.Middlewar
 		mut result := middlewarex.dispatch_phase_process_validated(target_object, psr_payload,
 			next_handler)
 		if response := result.require_object() {
-			if response.is_instance_of('Psr\\Http\\Message\\ResponseInterface') {
+			response_interface := 'Psr\\Http\\Message\\ResponseInterface'
+			if response.is_instance_of_loaded(response_interface)
+				|| response.is_instance_of(response_interface) {
 				// The callback result is already rooted through the dispatch scope.
 				return result
 			}
