@@ -203,9 +203,11 @@ fn (app &VSlimApp) finalize_response_for_psr(ctx middlewarex.PipelineRequestCont
 }
 
 fn (app &VSlimApp) finalize_response_for_worker(ctx middlewarex.PipelineRequestContext, response vphp.PhpValue, head bool) (vphp.PhpValue, &httpx.VSlimRequest) {
-	snapshot := httpx.vslim_request_from_psr_server_request(ctx.payload_ref, ctx.route_params,
-		include_body: false
-	)
+	snapshot := httpx.trace_request_snapshot(ctx.payload_ref, ctx.route_params) or {
+		httpx.vslim_request_from_psr_server_request(ctx.payload_ref, ctx.route_params,
+			include_body: false
+		)
+	}
 	if streamx.is_worker_stream_response(response) {
 		return streamx.suppress_worker_stream_body(response, head), snapshot
 	}

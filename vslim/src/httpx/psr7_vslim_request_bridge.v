@@ -79,8 +79,9 @@ pub fn trace_request_snapshot(payload vphp.PhpValue, route_params map[string]str
 	request := payload.to_zval().to_exact_object[VSlimPsr7ServerRequest]() or { return none }
 	// Full projection may read a stream, invoke an uploaded-file callback, or
 	// stringify cookie and server values supplied by PHP.
-	if request.uploaded_files_ref.is_valid() || request.cookie_params_ref.is_valid()
-		|| request.server_params_ref.is_valid()
+	if request.uploaded_files_ref.is_valid()
+		|| !trace_projection_can_skip(request.cookie_params_ref)
+		|| !trace_projection_can_skip(request.server_params_ref)
 		|| (request.body_ref != unsafe { nil } && request.body_ref.native_backed) {
 		return none
 	}
@@ -110,6 +111,10 @@ pub fn trace_request_snapshot(payload vphp.PhpValue, route_params map[string]str
 		headers:      flatten_psr7_header_map(request.headers)
 		attributes:   persistent_value_to_scalar_string_map(attributes)
 	}
+}
+
+fn trace_projection_can_skip(values vphp.PhpArray) bool {
+	return !values.is_valid() || values.is_detached_string_array()
 }
 
 fn projected_request_target(request &VSlimPsr7ServerRequest, uri &VSlimPsr7Uri) string {

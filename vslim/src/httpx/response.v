@@ -207,17 +207,23 @@ pub fn (res &VSlimResponse) dispatch_map() map[string]string {
 
 pub fn (mut res VSlimResponse) propagate_request_trace_headers(req &VSlimRequest) {
 	rid, tid := req.trace_ids()
-	if rid != '' && 'x-request-id' !in res.headers {
-		res.set_header('x-request-id', rid)
+	add_request_id := rid != '' && 'x-request-id' !in res.headers
+	add_trace_id := tid != '' && 'x-trace-id' !in res.headers
+	add_vhttpd_trace_id := tid != '' && 'x-vhttpd-trace-id' !in res.headers
+	if !add_request_id && !add_trace_id && !add_vhttpd_trace_id {
+		return
 	}
-	if tid != '' {
-		if 'x-trace-id' !in res.headers {
-			res.set_header('x-trace-id', tid)
-		}
-		if 'x-vhttpd-trace-id' !in res.headers {
-			res.set_header('x-vhttpd-trace-id', tid)
-		}
+	mut headers := res.header_values()
+	if add_request_id {
+		headers['x-request-id'] = rid
 	}
+	if add_trace_id {
+		headers['x-trace-id'] = tid
+	}
+	if add_vhttpd_trace_id {
+		headers['x-vhttpd-trace-id'] = tid
+	}
+	res.apply_headers(headers)
 }
 
 @[vphp.PhpExportMethod(name: '')]

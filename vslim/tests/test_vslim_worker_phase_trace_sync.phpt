@@ -1,5 +1,5 @@
 --TEST--
-VSlim worker stream responses propagate trace headers from phase-mutated request state
+VSlim Worker propagates trace headers to native and stream responses
 --SKIPIF--
 <?php if (!extension_loaded("vslim")) print "skip"; ?>
 --FILE--
@@ -126,6 +126,67 @@ namespace {
     echo ($raw instanceof VSlim\Stream\Response ? 'stream' : 'not-stream') . PHP_EOL;
     echo $raw->header('x-trace-id') . '|' . $raw->header('x-vhttpd-trace-id') . PHP_EOL;
     echo implode('', iterator_to_array($raw->chunks(), false)) . PHP_EOL;
+
+    $app->get('/buffer/:name', static fn (ServerRequestInterface $request) =>
+        (new VSlim\VHttpd\Response(202, $request->getAttribute('name'), 'text/plain'))
+            ->setHeader('x-trace-id', 'response-owned'));
+    foreach (['GET' => 'codex', 'HEAD' => ''] as $method => $expectedBody) {
+        $buffer = $app->dispatchEnvelopeWorker([
+            'method' => $method,
+            'path' => '/buffer/codex?trace_id=outer-worker',
+            'server' => ['host' => 'localhost', 'method' => $method],
+            'cookies' => ['source' => 'worker'],
+        ]);
+        if (!$buffer instanceof VSlim\VHttpd\Response
+            || $buffer->status !== 202 || $buffer->body !== $expectedBody
+            || $buffer->header('x-trace-id') !== 'response-owned'
+            || $buffer->header('x-vhttpd-trace-id') !== 'phase-worker') {
+            throw new RuntimeException('Buffered worker dispatch changed its response or trace headers');
+        }
+    }
+
+    $source = (new VSlim\VHttpd\Response(200, 'id', 'text/plain'))
+        ->setHeader('X-Request-Id', '');
+    $app = new VSlim\App();
+    $app->get('/id', static fn () => $source);
+    $buffer = $app->dispatchEnvelopeWorker([
+        'method' => 'GET',
+        'path' => '/id?trace_id=query-trace',
+        'headers' => ['x-request-id' => 'incoming', 'x-vhttpd-trace-id' => 'wire-trace'],
+    ]);
+    if (!$buffer->hasHeader('x-request-id') || $buffer->header('x-request-id') !== ''
+        || $buffer->header('x-trace-id') !== 'wire-trace'
+        || $buffer->header('x-vhttpd-trace-id') !== 'wire-trace'
+        || $buffer->contentType !== 'text/plain' || $source->hasHeader('x-trace-id')) {
+        throw new RuntimeException('Worker trace propagation changed response values or the route response');
+    }
+    $buffer = $app->dispatchEnvelopeWorker(['method' => 'GET', 'path' => '/id']);
+    if ($buffer->hasHeader('x-trace-id') || $buffer->hasHeader('x-vhttpd-trace-id')) {
+        throw new RuntimeException('Worker trace propagation added headers without an incoming ID');
+    }
+
+    $cookie = new class {
+        public int $reads = 0;
+
+        public function __toString(): string
+        {
+            ++$this->reads;
+            return 'worker';
+        }
+    };
+    $app = new VSlim\App();
+    $app->middleware(new class($cookie) implements MiddlewareInterface {
+        public function __construct(private object $cookie) {}
+        public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+        {
+            return $handler->handle($request->withCookieParams(['source' => $this->cookie]));
+        }
+    });
+    $app->get('/cookie', static fn () => new VSlim\VHttpd\Response(200, 'cookie', 'text/plain'));
+    $buffer = $app->dispatchEnvelopeWorker(['method' => 'GET', 'path' => '/cookie?trace_id=cookie-worker']);
+    if ($buffer->header('x-trace-id') !== 'cookie-worker' || $cookie->reads !== 1) {
+        throw new RuntimeException('Trace projection bypassed the PHP cookie conversion');
+    }
 }
 ?>
 --EXPECT--
