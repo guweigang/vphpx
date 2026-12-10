@@ -74,7 +74,7 @@ static vphp_embed_request *vphp_embed_queue_head = NULL;
 static vphp_embed_request *vphp_embed_queue_tail = NULL;
 static __thread vphp_embed_request *vphp_embed_current_request = NULL;
 static char *vphp_embed_argv[] = {
-    "vslim-server",
+    "vphp-server",
     "-d", "display_errors=0",
     "-d", "log_errors=1",
     "-d", "html_errors=0",
@@ -421,7 +421,7 @@ static void *vphp_embed_owner_lane_main(void *unused) {
     php_embed_module.read_cookies = vphp_embed_read_cookies;
     php_embed_module.header_handler = vphp_embed_header_handler;
     php_embed_module.register_server_variables = vphp_embed_register_server_variables;
-    const char *ini_path = getenv("VSLIM_EMBED_INI_PATH");
+    const char *ini_path = getenv("VPHP_EMBED_INI_PATH");
     php_embed_module.php_ini_ignore = ini_path && ini_path[0] != '\0' ? 0 : 1;
     php_embed_module.php_ini_path_override = ini_path && ini_path[0] != '\0'
         ? (char *) ini_path

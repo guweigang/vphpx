@@ -11,7 +11,7 @@ fn main() {
 	shared_library_name := if os.user_os() == 'macos' { 'libphp.dylib' } else { 'libphp.so' }
 	shared_library := os.join_path(prefix, 'lib', shared_library_name)
 	static_library := os.join_path(prefix, 'lib', 'libphp.a')
-	requested_link_mode := os.getenv_opt('VSLIM_RUNTIME_LINK') or { 'auto' }
+	requested_link_mode := os.getenv_opt('VPHP_RUNTIME_LINK') or { 'auto' }
 	link_mode := resolve_link_mode(requested_link_mode, shared_library, static_library) or {
 		eprintln(err)
 		exit(1)
@@ -32,13 +32,13 @@ fn main() {
 		exit(1)
 	}
 	if !configure_options.contains('--enable-zts') {
-		eprintln('VSlim embedded runtime currently requires a ZTS PHP embed SDK.')
+		eprintln('VPHP embedded runtime currently requires a ZTS PHP embed SDK.')
 		exit(1)
 	}
 	php_ldflags := if link_mode == 'shared' {
 		''
 	} else {
-		os.getenv_opt('VSLIM_PHP_LDFLAGS') or {
+		os.getenv_opt('VPHP_PHP_LDFLAGS') or {
 			command_output([php_config, '--ldflags']) or {
 				eprintln(err)
 				exit(1)
@@ -48,14 +48,14 @@ fn main() {
 	php_libs := if link_mode == 'shared' {
 		''
 	} else {
-		os.getenv_opt('VSLIM_PHP_LIBS') or {
+		os.getenv_opt('VPHP_PHP_LIBS') or {
 			command_output([php_config, '--libs']) or {
 				eprintln(err)
 				exit(1)
 			}
 		}
 	}
-	compiler := os.getenv_opt('VSLIM_RUNTIME_CC') or { os.getenv_opt('CC') or { 'clang' } }
+	compiler := os.getenv_opt('VPHP_RUNTIME_CC') or { os.getenv_opt('CC') or { 'clang' } }
 
 	include_root := os.join_path(prefix, 'include', 'php')
 	flags := [
@@ -82,7 +82,7 @@ fn main() {
 		},
 		'-lpthread',
 	].join(' ')
-	module_path := os.getenv_opt('VSLIM_SERVER_V_MODULE_PATH') or {
+	module_path := os.getenv_opt('VPHP_SERVER_V_MODULE_PATH') or {
 		'${os.join_path(project_dir, 'src')}:@vlib'
 	}
 	gc_mode := (os.getenv_opt('VPHP_V_GC') or { '' }).trim_space()
@@ -98,19 +98,19 @@ fn main() {
 			args << ['test', os.join_path(project_dir, 'src', 'serverx')]
 		}
 		'app' {
-			image := os.getenv('VSLIM_APP_IMAGE')
-			extension := os.getenv('VSLIM_APP_EXTENSION')
-			output := os.getenv('VSLIM_APP_OUTPUT')
+			image := os.getenv('VPHP_APP_IMAGE')
+			extension := os.getenv('VPHP_APP_EXTENSION')
+			output := os.getenv('VPHP_APP_OUTPUT')
 			if !os.is_file(image) {
-				eprintln('Set VSLIM_APP_IMAGE to a .vslim-app image.')
+				eprintln('Set VPHP_APP_IMAGE to a .vslim-app image.')
 				exit(1)
 			}
 			if !os.is_file(extension) {
-				eprintln('Set VSLIM_APP_EXTENSION to the matching ZTS VSlim extension.')
+				eprintln('Set VPHP_APP_EXTENSION to the matching ZTS application extension.')
 				exit(1)
 			}
 			if output == '' {
-				eprintln('Set VSLIM_APP_OUTPUT to the application executable path.')
+				eprintln('Set VPHP_APP_OUTPUT to the application executable path.')
 				exit(1)
 			}
 			image_bytes := os.read_bytes(image) or {
@@ -121,20 +121,21 @@ fn main() {
 				eprintln(err)
 				exit(1)
 			}
-			mut fingerprint_bytes := image_bytes.clone()
+			mut fingerprint_bytes := 'vphp-embedded-app-v1'.bytes()
+			fingerprint_bytes << image_bytes
 			fingerprint_bytes << extension_bytes
 			app_id := sha256.sum(fingerprint_bytes).hex()[..24]
 			compressed_extension := gzip.compress(extension_bytes) or {
-				eprintln('Unable to compress VSlim extension: ${err}')
+				eprintln('Unable to compress application extension: ${err}')
 				exit(1)
 			}
 			compressed_extension_path = os.join_path(project_dir,
-				'build_vslim_extension_${os.getpid()}.gz')
+				'build_vphp_extension_${os.getpid()}.gz')
 			os.write_file_array(compressed_extension_path, compressed_extension) or {
 				eprintln(err)
 				exit(1)
 			}
-			generated_path = os.join_path(project_dir, 'build_vslim_app_${os.getpid()}.v')
+			generated_path = os.join_path(project_dir, 'build_vphp_app_${os.getpid()}.v')
 			os.write_file(generated_path, embedded_app_source(image, compressed_extension_path,
 				app_id)) or {
 				eprintln(err)
@@ -144,8 +145,8 @@ fn main() {
 			args << ['-prod', '-o', os.real_path(output), generated_path]
 		}
 		else {
-			output := os.join_path(project_dir, 'vslim-server')
-			source := os.join_path(project_dir, 'cmd', 'vslim-server')
+			output := os.join_path(project_dir, 'vphp-server')
+			source := os.join_path(project_dir, 'cmd', 'vphp-server')
 			args << ['-o', output, source]
 		}
 	}
@@ -164,7 +165,7 @@ fn main() {
 
 fn resolve_link_mode(requested string, shared_library string, static_library string) !string {
 	if requested !in ['auto', 'shared', 'mostly-static'] {
-		return error('VSLIM_RUNTIME_LINK must be auto, shared, or mostly-static. Fully static linking requires static VSlim module registration and is not implemented yet.')
+		return error('VPHP_RUNTIME_LINK must be auto, shared, or mostly-static. Fully static linking requires static application module registration and is not implemented yet.')
 	}
 	if requested == 'auto' {
 		return if os.is_file(static_library) { 'mostly-static' } else { 'shared' }
@@ -199,35 +200,35 @@ fn embedded_app_source(image string, compressed_extension string, app_id string)
 		'import serverx',
 		'',
 		"const embedded_app_image = ${dollar}embed_file('${image_path}')",
-		"const embedded_vslim_extension_gzip = ${dollar}embed_file('${extension_path}')",
+		"const embedded_application_extension_gzip = ${dollar}embed_file('${extension_path}')",
 		"const embedded_app_id = '${app_id}'",
 		'',
 		'fn prepare_embedded_app() !string {',
-		"\tcache_root := os.getenv_opt('VSLIM_APP_CACHE') or { os.join_path(os.cache_dir(), 'vslim', 'apps') }",
+		"\tcache_root := os.getenv_opt('VPHP_APP_CACHE') or { os.join_path(os.cache_dir(), 'vphp', 'apps') }",
 		'\tapp_root := os.join_path(cache_root, embedded_app_id)',
-		"\tmarker := os.join_path(app_root, '.vslim-ready')",
+		"\tmarker := os.join_path(app_root, '.vphp-ready')",
 		'\tif !os.is_file(marker) {',
 		'\t\tos.mkdir_all(app_root)!',
-		"\t\timage_path := os.join_path(app_root, '.vslim-app.zip')",
+		"\t\timage_path := os.join_path(app_root, '.vphp-app.zip')",
 		'\t\tos.write_file_array(image_path, embedded_app_image.to_bytes())!',
 		'\t\tszip.extract_zip_to_dir(image_path, app_root)!',
 		'\t\tos.rm(image_path)!',
-		"\t\tos.mkdir_all(os.join_path(app_root, '.vslim'))!",
-		'\t\textension_bytes := gzip.decompress(embedded_vslim_extension_gzip.to_bytes())!',
-		"\t\tos.write_file_array(os.join_path(app_root, '.vslim', 'vslim-server-extension.so'), extension_bytes)!",
+		"\t\tos.mkdir_all(os.join_path(app_root, '.vphp'))!",
+		'\t\textension_bytes := gzip.decompress(embedded_application_extension_gzip.to_bytes())!',
+		"\t\tos.write_file_array(os.join_path(app_root, '.vphp', 'extension.so'), extension_bytes)!",
 		'\t\tos.write_file(marker, embedded_app_id)!',
 		'\t}',
-		"\tos.setenv('VSLIM_EXTENSION_PATH', os.join_path(app_root, '.vslim', 'vslim-server-extension.so'), true)",
+		"\tos.setenv('VPHP_EXTENSION_PATH', os.join_path(app_root, '.vphp', 'extension.so'), true)",
 		"\treturn os.join_path(app_root, 'vslim.yaml')",
 		'}',
 		'',
 		'fn main() {',
 		'\tconfig_path := prepare_embedded_app() or {',
-		"\t\teprintln('failed to prepare embedded VSlim application: ${dollar}{err}')",
+		"\t\teprintln('failed to prepare embedded PHP application: ${dollar}{err}')",
 		'\t\texit(1)',
 		'\t}',
 		'\tserverx.start(config_path) or {',
-		"\t\teprintln('VSlim application failed: ${dollar}{err}')",
+		"\t\teprintln('PHP application failed: ${dollar}{err}')",
 		'\t\texit(1)',
 		'\t}',
 		'}',

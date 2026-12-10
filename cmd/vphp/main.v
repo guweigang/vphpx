@@ -6,14 +6,16 @@ import json2
 import vphp.compiler
 import v.vmod
 
-const usage = 'Usage: vphp new <directory>\n       vphp <build|check|stub> [project-directory] [--output <file>]\n       vphp doctor\n       vphp setup [--dry-run|--yes]\n\nOptions:\n  -h, --help       Show help\n  -v, --version    Show CLI version\n\nsetup installs missing dependencies and verifies an extension build.\n--dry-run previews only; --yes skips installer confirmations where supported.\nEnvironment: VPHP_V, VPHP_PHP, VPHP_PHP_CONFIG, VPHP_PHP_SDK, VPHP_CC, VPHP_V_GC'
+const usage = 'Usage: vphp new <directory>\n       vphp <build|check|stub> [project-directory] [--output <file>]\n       vphp build --runtime=<image|embedded> [app-directory] [options]\n       vphp doctor\n       vphp setup [--dry-run|--yes]\n\nApplication build options:\n  --output <file> --target <os-arch> --link-mode <auto|shared|mostly-static>\n  --extension <ZTS-library> --embed-prefix <PHP-SDK> --cc <compiler>\n  --server-root <directory> (optional runtime source override)\n\nOptions:\n  -h, --help       Show help\n  -v, --version    Show CLI version\n\nPHP applications (composer.json + public/index.php) default to image builds.\nOther projects default to extension builds.\nsetup installs missing dependencies and verifies an extension build.\n--dry-run previews only; --yes skips installer confirmations where supported.\nEnvironment: VPHP_V, VPHP_PHP, VPHP_PHP_CONFIG, VPHP_PHP_SDK, VPHP_CC, VPHP_V_GC'
 
 struct Command {
-	action  string
-	project string
-	output  string
-	apply   bool
-	yes     bool
+	action      string
+	project     string
+	output      string
+	apply       bool
+	yes         bool
+	runtime     string
+	app_options []string
 }
 
 fn main() {
@@ -67,6 +69,9 @@ fn parse_command(args []string) !Command {
 	if action !in ['build', 'check', 'stub'] {
 		return error('unknown command ${action}')
 	}
+	if action == 'build' {
+		return parse_application_command(args)
+	}
 	mut project := ''
 	mut output := ''
 	mut i := 1
@@ -113,6 +118,9 @@ fn run(command Command) ! {
 	if command.action == 'new' {
 		create_project(command.project)!
 		return
+	}
+	if command.runtime in ['image', 'embedded'] {
+		return build_application(command)
 	}
 	if os.user_os() !in ['macos', 'linux', 'windows'] {
 		return error('the standalone builder currently targets macOS, Linux and Windows')

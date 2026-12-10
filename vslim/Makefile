@@ -1,4 +1,4 @@
-.PHONY: all build emit-only prod build-prod ext stubs dist dist-source server server-extension server-test vhttpd serve serve-embedded app-image test psr-matrix framework-matrix demo-self-test demo-verify mvp-check runtime-check clean
+.PHONY: all build emit-only prod build-prod ext stubs dist dist-source zts-extension vhttpd serve test psr-matrix framework-matrix demo-self-test demo-verify mvp-check runtime-check clean
 
 BREW_PATH ?= /opt/homebrew
 VPHP_V_GC ?= auto
@@ -33,8 +33,7 @@ ARTIFACT_PLATFORM ?= $(shell php -r '$$os = strtolower(PHP_OS_FAMILY); if ($$os 
 PACKAGE_FORMAT ?= zip
 VHTTPD_ROOT ?= $(abspath $(REPO_ROOT)/../vhttpd)
 VPHP_EMBED_PREFIX ?= /usr/local/php-embed
-VSLIM_SERVER_BIN ?= $(ROOT)/server/vslim-server
-VSLIM_SERVER_EXTENSION ?= $(ROOT)/server/vslim-server-extension.so
+VSLIM_ZTS_EXTENSION ?= $(ROOT)/build/zts/vslim.so
 SRC_DIR := $(VHTTPD_ROOT)/src
 VHTTPD_BIN ?= $(VHTTPD_ROOT)/vhttpd
 VHTTPD_PORT ?= 19881
@@ -119,29 +118,16 @@ vhttpd:
 		exit 1; \
 	fi
 	@$(MAKE) -C $(VHTTPD_ROOT) build VHTTPD_BIN="$(VHTTPD_BIN)" VPHP_V_GC="$(VPHP_V_GC)"
-server:
-	$(MAKE) -C $(ROOT)/server build VPHP_EMBED_PREFIX="$(VPHP_EMBED_PREFIX)"
-
-server-extension:
-	@mkdir -p .tmp
+zts-extension:
+	@mkdir -p .tmp $(dir $(VSLIM_ZTS_EXTENSION))
 	VPHP_PHP_CONFIG="$(VPHP_EMBED_PREFIX)/bin/php-config" \
-	VSLIM_OUTPUT="$(VSLIM_SERVER_EXTENSION)" \
+	VSLIM_OUTPUT="$(VSLIM_ZTS_EXTENSION)" \
 	VPHP_V_GC="$(VPHP_V_GC)" \
 	v -path ".:..:@vlib" -o .tmp/vslim-builder run build.v
-
-server-test:
-	$(MAKE) -C $(ROOT)/server test VPHP_EMBED_PREFIX="$(VPHP_EMBED_PREFIX)"
 
 serve:
 	VSLIM_EXTENSION_PATH="$(ROOT)/vslim.so" php -d extension=$(ROOT)/vslim.so $(ROOT)/templates/app/bin/vslim serve
 
-serve-embedded: server server-extension
-	VSLIM_SERVER_BIN="$(VSLIM_SERVER_BIN)" \
-	VSLIM_EXTENSION_PATH="$(VSLIM_SERVER_EXTENSION)" \
-	php $(ROOT)/templates/app/bin/vslim serve --engine=embedded
-
-app-image:
-	php $(ROOT)/templates/app/bin/vslim build
 
 # Default testing runs the architecture scan and lightweight PHPTs.
 # See `make runtime-check` for the worker integration PHPTs.
@@ -172,8 +158,8 @@ runtime-check: build
 
 clean:
 	rm -f vslim.so
-	rm -f vslim.so.stub-attributes.json php_vslim.dll.stub-attributes.json $(VSLIM_SERVER_EXTENSION).stub-attributes.json
-	rm -f vslim.so.stub-expressions.json php_vslim.dll.stub-expressions.json $(VSLIM_SERVER_EXTENSION).stub-expressions.json
-	rm -f $(VSLIM_SERVER_BIN) $(VSLIM_SERVER_EXTENSION)
+	rm -f vslim.so.stub-attributes.json php_vslim.dll.stub-attributes.json $(VSLIM_ZTS_EXTENSION).stub-attributes.json
+	rm -f vslim.so.stub-expressions.json php_vslim.dll.stub-expressions.json $(VSLIM_ZTS_EXTENSION).stub-expressions.json
+	rm -f $(VSLIM_ZTS_EXTENSION)
 	rm -f *_generated.c
 	rm -rf dist

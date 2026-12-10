@@ -157,6 +157,7 @@ jobs:
         with:
           php-version: ${{ matrix.php-version }}
           coverage: none
+          extensions: zip
 
       - name: Build pinned V fork
         shell: bash

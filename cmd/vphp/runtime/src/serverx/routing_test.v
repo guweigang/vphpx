@@ -18,9 +18,9 @@ fn test_resolve_php_front_controller() {
 		routes: [
 			RouteRule{
 				match_pattern: '/*'
-				mode: 'embed_php'
-				root: root
-				entry: entry
+				mode:          'embed_php'
+				root:          root
+				entry:         entry
 			},
 		]
 	}
@@ -35,9 +35,9 @@ fn test_resolve_target_rejects_parent_segments() {
 		routes: [
 			RouteRule{
 				match_pattern: '/*'
-				mode: 'embed_php'
-				root: '/tmp'
-				entry: '/tmp/index.php'
+				mode:          'embed_php'
+				root:          '/tmp'
+				entry:         '/tmp/index.php'
 			},
 		]
 	}
@@ -57,8 +57,8 @@ fn test_static_route_never_serves_php_source() {
 		routes: [
 			RouteRule{
 				match_pattern: '/*'
-				mode: 'static'
-				root: root
+				mode:          'static'
+				root:          root
 			},
 		]
 	}
@@ -95,14 +95,14 @@ fn test_try_static_defers_php_to_embed_route() {
 		routes: [
 			RouteRule{
 				match_pattern: '/*'
-				mode: 'try_static'
-				root: root
+				mode:          'try_static'
+				root:          root
 			},
 			RouteRule{
 				match_pattern: '/*'
-				mode: 'embed_php'
-				root: root
-				entry: entry
+				mode:          'embed_php'
+				root:          root
+				entry:         entry
 			},
 		]
 	}

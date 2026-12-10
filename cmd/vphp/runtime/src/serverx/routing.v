@@ -56,8 +56,8 @@ pub fn resolve_target(config Config, request_path string) !Target {
 						continue
 					}
 					return Target{
-						kind: .static_file
-						path: file_path
+						kind:          .static_file
+						path:          file_path
 						document_root: rule.root
 					}
 				}
@@ -68,7 +68,7 @@ pub fn resolve_target(config Config, request_path string) !Target {
 			else {}
 		}
 	}
-	return error('no VSlim server route matched ${path}')
+	return error('no VPHP runtime route matched ${path}')
 }
 
 fn is_php_source_path(path string) bool {
@@ -85,20 +85,20 @@ fn resolve_php_target(rule RouteRule, path string) !Target {
 	direct_path := safe_join(document_root, path)!
 	if path.ends_with('.php') && os.is_file(direct_path) {
 		return Target{
-			kind: .php
-			path: direct_path
+			kind:          .php
+			path:          direct_path
 			document_root: document_root
-			script_name: path
+			script_name:   path
 		}
 	}
 	if os.is_dir(direct_path) {
 		index_path := os.join_path(direct_path, 'index.php')
 		if os.is_file(index_path) {
 			return Target{
-				kind: .php
-				path: index_path
+				kind:          .php
+				path:          index_path
 				document_root: document_root
-				script_name: path.trim_right('/') + '/index.php'
+				script_name:   path.trim_right('/') + '/index.php'
 			}
 		}
 		if !rule.autoindex {
@@ -109,10 +109,10 @@ fn resolve_php_target(rule RouteRule, path string) !Target {
 		return error('PHP entry script not found: ${rule.entry}')
 	}
 	return Target{
-		kind: .php
-		path: rule.entry
+		kind:          .php
+		path:          rule.entry
 		document_root: document_root
-		script_name: '/index.php'
+		script_name:   '/index.php'
 	}
 }
 

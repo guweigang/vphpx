@@ -54,14 +54,14 @@ fn test_embed_engine_isolates_consecutive_requests() {
 	}
 
 	first := engine.execute(embedx.Request{
-		script_path: script
-		method: 'POST'
-		uri: '/first?name=one'
+		script_path:  script
+		method:       'POST'
+		uri:          '/first?name=one'
 		query_string: 'name=one'
-		get: {
+		get:          {
 			'name': 'one'
 		}
-		server: {
+		server:       {
 			'REQUEST_METHOD': 'POST'
 		}
 	}) or { panic(err) }
@@ -69,14 +69,14 @@ fn test_embed_engine_isolates_consecutive_requests() {
 	assert first.body == 'POST|one'
 
 	second := engine.execute(embedx.Request{
-		script_path: script
-		method: 'GET'
-		uri: '/second?name=two'
+		script_path:  script
+		method:       'GET'
+		uri:          '/second?name=two'
 		query_string: 'name=two'
-		get: {
+		get:          {
 			'name': 'two'
 		}
-		server: {
+		server:       {
 			'REQUEST_METHOD': 'GET'
 		}
 	}) or { panic(err) }
@@ -92,14 +92,14 @@ fn test_embed_engine_uses_classic_php_input_parsing_and_header_operations() {
 	}
 	body := 'profile%5Brole%5D=admin'
 	response := engine.execute(embedx.Request{
-		script_path: script
-		method: 'POST'
-		uri: '/classic?user%5Bname%5D=Ada&tags%5B%5D=a&tags%5B%5D=b'
+		script_path:  script
+		method:       'POST'
+		uri:          '/classic?user%5Bname%5D=Ada&tags%5B%5D=a&tags%5B%5D=b'
 		query_string: 'user%5Bname%5D=Ada&tags%5B%5D=a&tags%5B%5D=b'
-		body: body
+		body:         body
 		content_type: 'application/x-www-form-urlencoded'
-		cookie: 'token=abc123'
-		server: {
+		cookie:       'token=abc123'
+		server:       {
 			'VPHP_TEST_VALUE': 'server-value'
 		}
 	}) or { panic(err) }
@@ -118,10 +118,10 @@ fn test_embed_engine_preserves_binary_request_body() {
 		engine.shutdown()
 	}
 	response := engine.execute(embedx.Request{
-		script_path: fixture_path('binary.php')
-		method: 'POST'
-		uri: '/binary'
-		body: body
+		script_path:  fixture_path('binary.php')
+		method:       'POST'
+		uri:          '/binary'
+		body:         body
 		content_type: 'application/octet-stream'
 	}) or { panic(err) }
 	assert response.body == body.bytes().hex()
@@ -135,15 +135,15 @@ fn test_embed_engine_recovers_after_fatal_request() {
 	}
 
 	fatal_response := engine.execute(embedx.Request{
-		script_path: script
-		uri: '/fatal?mode=fatal'
+		script_path:  script
+		uri:          '/fatal?mode=fatal'
 		query_string: 'mode=fatal'
 	}) or { panic(err) }
 	assert fatal_response.status_code == 500
 
 	response := engine.execute(embedx.Request{
 		script_path: script
-		uri: '/healthy'
+		uri:         '/healthy'
 	}) or { panic(err) }
 	assert response.status_code == 200
 	assert response.body == 'healthy'
@@ -166,7 +166,7 @@ fn header_values(response embedx.Response, name string) []string {
 fn execute_sleep_request(engine &embedx.Engine, script string, done chan bool) {
 	response := engine.execute(embedx.Request{
 		script_path: script
-		uri: '/sleep'
+		uri:         '/sleep'
 	}) or {
 		done <- false
 		return
@@ -179,7 +179,7 @@ fn test_embed_engine_executes_requests_across_multiple_lanes() {
 	defer {
 		engine.shutdown()
 	}
-	done := chan bool{ cap: 4 }
+	done := chan bool{cap: 4}
 	watch := time.new_stopwatch()
 	for _ in 0 .. 4 {
 		spawn execute_sleep_request(engine, fixture_path('sleep.php'), done)

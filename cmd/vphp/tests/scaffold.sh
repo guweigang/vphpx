@@ -45,6 +45,7 @@ for flag in --unknown --version --help; do
     grep -q 'vphp:' "$tmp/options.err"
 done
 test ! -e "$tmp/missing-scratch"
+sh "$repo/cmd/vphp/tests/application.sh" "$cli"
 sh "$repo/cmd/vphp/tests/dependencies.sh" "$cli"
 "$cli" new demo
 for file in src/config.v src/config.toml v.mod README.md .gitignore tests/smoke.php; do

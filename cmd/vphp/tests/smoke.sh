@@ -2,7 +2,10 @@
 set -eu
 
 repo=$(CDPATH='' cd "$(dirname "$0")/../../.." && pwd -P)
-v -path "$repo:@vlib" test "$repo/cmd/vphp"
+v -path "$repo:@vlib" test "$repo"/cmd/vphp/*_test.v
+if [ -n "${VPHP_TEST_EMBED_PREFIX:-}" ]; then
+    VPHP_EMBED_PREFIX="$VPHP_TEST_EMBED_PREFIX" v run "$repo/cmd/vphp/runtime/build.v" test
+fi
 sh "$repo/cmd/vphp/tests/scaffold.sh"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/vphp-smoke.XXXXXX")
 trap 'rm -rf "$tmp"' 0

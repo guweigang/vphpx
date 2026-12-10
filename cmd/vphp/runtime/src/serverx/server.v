@@ -17,7 +17,7 @@ pub:
 pub fn start(config_path string) ! {
 	config := load_config(config_path)!
 	if config.server.extension_path != '' {
-		os.setenv('VSLIM_EXTENSION_PATH', config.server.extension_path, true)
+		os.setenv('VPHP_EXTENSION_PATH', config.server.extension_path, true)
 	}
 	mut engine := embedx.new_engine_with_lanes(config.server.php_lanes)!
 	defer {
@@ -27,11 +27,11 @@ pub fn start(config_path string) ! {
 		config: config
 		engine: engine
 	}
-	eprintln('[vslim] serving on http://${config.server.host}:${config.server.port} with ${config.server.php_lanes} PHP lane(s)')
+	eprintln('[vphp] serving on http://${config.server.host}:${config.server.port} with ${config.server.php_lanes} PHP lane(s)')
 	veb.run_at[App, Context](mut app,
-		host: config.server.host
-		port: config.server.port
-		family: .ip
+		host:       config.server.host
+		port:       config.server.port
+		family:     .ip
 		nr_workers: config.server.workers
 	)!
 }
@@ -67,16 +67,16 @@ fn (mut app App) dispatch(mut ctx Context) veb.Result {
 	server['CONTENT_TYPE'] = content_type
 	server['CONTENT_LENGTH'] = ctx.req.data.len.str()
 	response := app.engine.execute(embedx.Request{
-		script_path: target.path
-		method: ctx.req.method.str()
-		uri: request_uri
+		script_path:  target.path
+		method:       ctx.req.method.str()
+		uri:          request_uri
 		query_string: query_string
-		body: ctx.req.data
+		body:         ctx.req.data
 		content_type: content_type
-		cookie: cookie
-		server: server
+		cookie:       cookie
+		server:       server
 	}) or {
-		eprintln('[vslim] PHP request failed: ${err}')
+		eprintln('[vphp] PHP request failed: ${err}')
 		ctx.res.status_code = 500
 		return ctx.text('Internal Server Error')
 	}

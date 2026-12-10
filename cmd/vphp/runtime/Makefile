@@ -7,7 +7,7 @@ test:
 	v run build.v test
 
 serve: build
-	./vslim-server examples/vslim.yaml
+	./vphp-server examples/vslim.yaml
 
 app:
 	v run build.v app

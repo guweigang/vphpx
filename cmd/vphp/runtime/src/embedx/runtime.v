@@ -92,22 +92,22 @@ pub fn new_engine_with_lanes(lanes int) !&Engine {
 		return error('embedded PHP lane count must be positive')
 	}
 	mut ini_path := ''
-	extension_path := (os.getenv_opt('VSLIM_EXTENSION_PATH') or { '' }).trim_space()
+	extension_path := (os.getenv_opt('VPHP_EXTENSION_PATH') or { '' }).trim_space()
 	if extension_path != '' {
-		ini_path = os.join_path(os.temp_dir(), 'vslim-server-${os.getpid()}.ini')
+		ini_path = os.join_path(os.temp_dir(), 'vphp-server-${os.getpid()}.ini')
 		escaped_path := extension_path.replace('\\', '\\\\').replace('"', '\\"')
 		os.write_file(ini_path, 'extension="${escaped_path}"\n')!
-		os.setenv('VSLIM_EMBED_INI_PATH', ini_path, true)
+		os.setenv('VPHP_EMBED_INI_PATH', ini_path, true)
 	}
 	if C.vphp_embed_engine_start(uint(lanes)) == 0 {
 		if ini_path != '' {
 			os.rm(ini_path) or {}
-			os.unsetenv('VSLIM_EMBED_INI_PATH')
+			os.unsetenv('VPHP_EMBED_INI_PATH')
 		}
 		return error('failed to start the embedded PHP engine')
 	}
 	return &Engine{
-		started: true
+		started:  true
 		ini_path: ini_path
 	}
 }
@@ -176,8 +176,8 @@ pub fn (engine &Engine) execute(input Request) !Response {
 	body := body_view.clone()
 	return Response{
 		status_code: C.vphp_embed_request_status(request)
-		body: body
-		headers: read_headers(request)
+		body:        body
+		headers:     read_headers(request)
 	}
 }
 
@@ -189,7 +189,7 @@ pub fn (mut engine Engine) shutdown() {
 	engine.started = false
 	if engine.ini_path != '' {
 		os.rm(engine.ini_path) or {}
-		os.unsetenv('VSLIM_EMBED_INI_PATH')
+		os.unsetenv('VPHP_EMBED_INI_PATH')
 		engine.ini_path = ''
 	}
 }
@@ -221,7 +221,7 @@ fn read_headers(request &C.vphp_embed_request) []Header {
 		}
 		name, value := line.split_once(':') or { continue }
 		headers << Header{
-			name: name.trim_space()
+			name:  name.trim_space()
 			value: value.trim_space()
 		}
 	}
