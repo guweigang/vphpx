@@ -10,10 +10,10 @@ Documentation entry:
 
 ```bash
 bin/vslim serve
-bin/vslim build --target=linux-arm64
+vphp build --runtime=image --target=linux-arm64
 ```
 
-`serve` 使用开发者当前的 PHP，继承已有的 `php.ini` 和扩展；`build` 收集应用代码、Composer 依赖、静态资源及 `ext-*` 需求，生成供目标 Runtime 消费的应用镜像。`--runtime=embedded` 已能把镜像和 VSlim ZTS 扩展编进单个 host-linked 可执行文件，但在静态 PHP Runtime 完成前仍不能称为跨机器、依赖无关的最终二进制。
+`bin/vslim serve` 使用开发者当前的 PHP，继承已有的 `php.ini` 和扩展。`vphp build` 收集应用代码、Composer 依赖、静态资源及 `ext-*` 需求，生成供目标 Runtime 使用的应用镜像。`--runtime=embedded` 可以把镜像和 VSlim ZTS 扩展编进可执行文件，shared 模式依赖匹配的 `libphp`。
 
 当前 Runtime profile 分开记录实际验证结果和平台目标：`server/runtime/macos-arm64.json` 是已跑通的 host-linked 基线；`server/runtime/linux-arm64.json` 已在本机 OrbStack 验证 PHP 8.5.10 ZTS embed SDK 与匹配的 VSlim 扩展加载，但单文件 HTTP smoke 和扩展外部库收敛仍未完成；`server/runtime/linux-amd64.json` 留给后续 CI。
 
@@ -32,13 +32,9 @@ bin/vslim build --target=linux-arm64
 
 ## 开发、应用构建与 Runtime 的边界
 
-默认的新应用开发入口是 `vslim serve`，它调用当前 PHP 的内置开发服务器。`vslim/server` 保留原生 HTTP + embedded PHP 实验代码，目标是成为 `vslim build` 最终产物里的内部 Runtime，而不是单独经营的通用 gateway。
+默认的新应用开发入口是 `vslim serve`，调用当前 PHP 的内置开发服务器。应用镜像与可执行文件统一由 `vphp build` 负责，收集代码、Composer 依赖、静态资源和 PHP 扩展需求。VSlim 只负责框架与扩展本身。VSlim 扩展自身由 `make -C vslim build` 构建。
 
-需要验证这条实验链路时，可以显式运行：
-
-```bash
-bin/vslim serve --engine=embedded
-```
+Embedded PHP Runtime 的源码、编译、链接与可执行文件生成归 VPHP 所有，源码位于 `cmd/vphp/runtime`，入口是 `vphp build --runtime=embedded`。VSlim 发布包不再附带 embedded server。
 
 `vhttpd` 仍是可选的独立 transport/runtime 集成，适合已有 vhttpd 部署、worker envelope、独立数据库 upstream 等场景。这条边界可以理解成：
 
@@ -82,15 +78,13 @@ bin/vslim serve --engine=embedded
   - 新应用的默认本地入口
   - 使用当前 PHP 的内置服务器，继承本机 PHP 扩展生态
 
-- `vslim build`
-  - 面向独立二进制交付的构建入口
-  - 默认生成 `.vslim-app` 应用镜像和 `.manifest.json` Runtime 清单
-  - `--runtime=embedded` 可生成仍依赖匹配 `libphp` 的单文件原型
-  - PHP 扩展从 `composer.json` / `composer.lock` 的 `ext-*` 需求中收集，并在 Runtime 构建阶段固定
+- `vphp build` / `vphp build --runtime=image`
+  - 生成 `.vslim-app` 应用镜像和 `.manifest.json` 依赖清单
+  - 从 `composer.json` / `composer.lock` 收集生产 `ext-*` 需求
 
-- `vslim serve --engine=embedded`
-  - 验证 `vslim/server` 的实验性 embedded PHP Runtime
-  - 不属于当前稳定发布承诺
+- `vphp build --runtime=embedded`
+  - 由 VPHP 装配镜像并编译、链接 Embedded PHP Runtime
+  - 属于实验功能；shared 模式仍依赖匹配的 `libphp`
 
 - PHP 内置 server
   - 适合本地开发和最小 demo

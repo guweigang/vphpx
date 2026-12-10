@@ -5,7 +5,6 @@
 目标不是展示所有能力，而是给一个可以直接作为新项目起点的目录：
 
 - `bin/vslim`
-- `bin/vslim-build`
 - `composer.json`
 - `Makefile`
 - `public/index.php`
@@ -60,8 +59,6 @@
 模板自带的项目级入口有：
 
 - `make serve EXT=./vslim.so`
-- `make serve-embedded EXT=./vslim.so`（实验性 embedded Runtime）
-- `make build-app`
 - `make vhttpd EXT=./vslim.so VHTTPD_ROOT=/path/to/vhttpd`
 - `make smoke-vhttpd EXT=./vslim.so VHTTPD_ROOT=/path/to/vhttpd`
 - `make cli EXT=./vslim.so`
@@ -74,8 +71,7 @@
 ```bash
 bin/vslim serve
 bin/vslim serve --host=127.0.0.1 --port=8080
-bin/vslim build --target=linux-arm64
-bin/vslim serve --engine=embedded
+vphp build --runtime=image --target=linux-arm64
 php -d extension=./vslim.so -S 127.0.0.1:8080 public/index.php
 VHTTPD_APP=$(pwd)/public/worker.php /path/to/vhttpd/vhttpd \
   --host 127.0.0.1 \
@@ -98,11 +94,13 @@ $app = (new VSlim\App())->bootstrapDir(__DIR__);
 
 ## 构建应用镜像
 
-`bin/vslim build` 会把应用代码、`vendor/` 和静态资源写入一个稳定排序的 `.vslim-app` 镜像，同时生成 Runtime 清单：
+镜像打包和可执行文件构建均由 VPHP 负责；VSlim 模板只提供框架、扩展和应用入口。
+
+在应用目录执行 `vphp build`（或显式指定 `--runtime=image`），会把应用代码、`vendor/` 和静态资源写入一个稳定排序的 `.vslim-app` 镜像，同时生成 Runtime 清单：
 
 ```bash
 composer install --no-dev --classmap-authoritative
-bin/vslim build --target=linux-arm64
+vphp build --runtime=image --target=linux-arm64
 ```
 
 默认输出类似：
@@ -114,21 +112,21 @@ dist/app-template-linux-arm64.manifest.json
 
 `.env`、`.git`、`tests`、`node_modules` 和 `dist` 默认不进入镜像。`vslim.yaml` 只属于 application 运行配置，不承载 PHP Runtime 制作参数。
 
-PHP 版本和基础扩展集合定义在 `vslim/server/runtime/<target>.json`。本机可验证的目标是 `macos-arm64.json` 和 OrbStack 对应的 `linux-arm64.json`；`linux-amd64.json` 留给后续 CI。应用自身的额外扩展需求来自 `composer.json`、`composer.lock` 中的生产 `ext-*` 依赖。Runtime 构建阶段将平台基础集合与应用需求合并；扩展在构建时确定，而不是部署后安装。
+PHP 版本和基础扩展集合定义在 `cmd/vphp/runtime/runtime/<target>.json`。本机可验证的目标是 `macos-arm64.json` 和 OrbStack 对应的 `linux-arm64.json`；`linux-amd64.json` 留给后续 CI。应用自身的额外扩展需求来自 `composer.json`、`composer.lock` 中的生产 `ext-*` 依赖。Runtime 构建阶段将平台基础集合与应用需求合并；扩展在构建时确定，而不是部署后安装。
 
 构建器默认要求存在 `vendor/autoload.php`，防止生成一个离开源码仓库就无法运行的“成功”产物。`--allow-missing-vendor` 只用于构建器测试，不应进入正式发布流程。
 
-默认产物是“应用镜像”，不是最终独立可执行文件。`vslim/server` 的实验构建链可以进一步嵌入该镜像以及匹配的 VSlim 扩展。
+默认产物是“应用镜像”，不是最终独立可执行文件。VPHP 的实验构建链可以进一步嵌入该镜像以及匹配的 VSlim 扩展。
 
-已经准备好 ZTS embed PHP SDK 和对应的 `vslim-server-extension.so` 时，可以验证当前的 host-linked 单文件原型：
+已经准备好 ZTS embed PHP SDK 和对应的 ZTS 扩展（`make -C vslim zts-extension`） 时，可以验证当前的 host-linked 单文件原型：
 
 ```bash
-bin/vslim build \
+vphp build . \
   --runtime=embedded \
   --link-mode=shared \
   --target=macos-arm64 \
   --embed-prefix=/usr/local/php-embed \
-  --extension=/path/to/vslim-server-extension.so \
+  --extension=/path/to/zts/vslim.so \
   --output=dist/my-app
 ```
 

@@ -29,7 +29,7 @@ In one sentence:
 4. `knowledge-studio`
    The end-to-end VSlim demo application.
 
-`php2v` is an experimental lab with no compatibility guarantee. The former standalone `gateway` experiment has been absorbed into `vslim/server` as the research runtime behind future `vslim build` executables; it is only exposed today through the explicit `vslim serve --engine=embedded` path.
+`php2v` is an experimental lab with no compatibility guarantee. VPHP owns the experimental embedded PHP runtime under `cmd/vphp/runtime`; executable builds use `vphp build --runtime=embedded`.
 
 This means the repo is not a single library. It is a full path from:
 
@@ -189,7 +189,7 @@ Its purpose is to prove that `vphp` can support more than isolated exported func
 
 Read it if you want to see what the bridge looks like when it grows into application infrastructure.
 
-VSlim preserves the native embedded HTTP code under `vslim/server` as its experimental application-packaging runtime; there is no separate gateway product to install. Normal development uses the current PHP runtime through `bin/vslim serve`.
+VPHP owns the native embedded HTTP runtime under `cmd/vphp/runtime`. VSlim provides the framework and its PHP extension; VPHP owns application images and executable builds. Normal development uses the current PHP runtime through `bin/vslim serve`.
 
 Key doc:
 
@@ -197,7 +197,7 @@ Key doc:
 
 ## Optional Runtime Layouts
 
-`vslim build` produces an application image and a manifest of target/runtime requirements. Its experimental `--runtime=embedded` mode can already link that image and the matching VSlim ZTS extension into one host-linked executable; it still depends on the matching shared `libphp`. The explicit `vslim serve --engine=embedded` path uses the same runtime research under `vslim/server`.
+`vphp build` detects PHP applications and produces an application image and a manifest of target/runtime requirements. Use `--runtime=image` to select image output explicitly. `vphp build --runtime=embedded` assembles and links an image and the matching ZTS extension into an executable. The shared linking mode still requires matching `libphp`; embedded runtime builds remain experimental.
 
 The separate `vhttpd` repository is needed only for the optional vhttpd/worker integration tests. Their conventional sibling layout is:
 
@@ -289,7 +289,7 @@ So `vphpx` is no longer just a loose experiment. It already has:
 4. `knowledge-studio`
    VSlim 的端到端产品 Demo。
 
-`php2v` 是不提供兼容性保证的实验性 Lab。原独立 `gateway` 实验已经并入 `vslim/server`，作为未来 `vslim build` 应用二进制的研究 Runtime；当前只通过显式的 `vslim serve --engine=embedded` 路径暴露。
+`php2v` 是不提供兼容性保证的实验性 Lab。Embedded PHP Runtime 归 VPHP 所有，源码位于 `cmd/vphp/runtime`，通过 `vphp build --runtime=embedded` 构建应用可执行文件。
 
 也就是说，这不是一个单点库，而是一条完整路径：
 
@@ -421,7 +421,7 @@ php -d extension=./hello_vphp.so -r 'echo hello_from_v("PHP"), PHP_EOL;'
 
 如果你关心“这套桥接长成上层应用能力之后是什么样子”，就看这里。
 
-VSlim 的原生内嵌 HTTP 研究代码保留在 `vslim/server`，作为未来应用二进制内部的 Runtime，不再作为单独的 gateway 产品。开发者默认通过 `bin/vslim serve` 使用当前 PHP。
+原生内嵌 HTTP Runtime 位于 `cmd/vphp/runtime`，由 VPHP 负责。VSlim 提供框架与扩展，VPHP 负责应用镜像和可执行文件构建，开发者默认通过 `bin/vslim serve` 使用当前 PHP。
 
 入口文档：
 
@@ -429,7 +429,7 @@ VSlim 的原生内嵌 HTTP 研究代码保留在 `vslim/server`，作为未来�
 
 ## 可选 Runtime 布局
 
-`vslim build` 负责生成应用镜像与 Runtime 清单；实验性的 `--runtime=embedded` 已能把镜像和匹配的 VSlim ZTS 扩展链接成单个 host-linked 可执行文件，但仍依赖匹配的共享 `libphp`。`vslim serve --engine=embedded` 使用同一套 `vslim/server` 研究 Runtime。
+`vphp build` 在 PHP 应用目录默认生成镜像与依赖清单（也可显式指定 `--runtime=image`）；`vphp build --runtime=embedded` 负责镜像装配、Runtime 编译、链接与可执行文件生成。Embedded 构建仍是实验功能，shared 模式依赖匹配的共享 `libphp`。
 
 只有可选的 vhttpd/worker 集成测试需要独立 `vhttpd` 仓库，约定的同级目录关系是：
 
