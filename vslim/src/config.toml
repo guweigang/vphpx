@@ -1,4 +1,4 @@
 [extension]
 name = "vslim"
-version = "0.6.0"
+version = "0.7.0"
 description = "Slim-inspired PHP extension powered by vphp"
